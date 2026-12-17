@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!-- Local preview: every SVG loaded as <img>, the way GitHub renders it. Open via file://. -->
+<html>
+<head>
+<meta charset="utf-8">
+<title>profile svg preview</title>
+<style>
+  body { margin: 0; font: 12px monospace; }
+  .theme { padding: 24px; }
+  .dark { background: #0d1117; color: #c9d1d9; }
+  .light { background: #ffffff; color: #1f2328; }
+  .col { max-width: 900px; margin: 0 auto; }
+  img { width: 100%; display: block; margin: 0 0 16px; }
+  .pair { display: flex; gap: 1%; } .pair img { width: 49.5%; }
+</style>
+</head>
+<body>
+<script>
+  const names = new URLSearchParams(location.search).get("n");
+  const list = (names || "hero,section-01,pipeline,card-unlearn|card-gitglobe,card-bas|card-argus,section-02,upstream,section-03,method,section-05,stack,footer").split(",");
+  for (const theme of ["dark", "light"]) {
+    const wrap = document.createElement("div");
+    wrap.className = `theme ${theme}`;
+    const col = document.createElement("div");
+    col.className = "col";
+    for (const item of list) {
+      const row = document.createElement("div");
+      row.className = item.includes("|") ? "pair" : "";
+      for (const n of item.split("|")) {
+        const img = document.createElement("img");
+        img.src = `../../assets/svg/${n}-${theme}.svg`;
+        img.alt = n;
+        row.appendChild(img);
+      }
+      col.appendChild(row);
+    }
+    wrap.appendChild(col);
+    document.body.appendChild(wrap);
+  }
+</script>
+</body>
+</html>
