@@ -95,12 +95,6 @@ Second-year CS (AI & ML) student at Chandigarh University. At [Gluvok](https://g
 ## Activity
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="profile-3d-contrib/profile-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="profile-3d-contrib/profile-light.svg">
-  <img alt="3D contribution graph, updated nightly" src="profile-3d-contrib/profile-dark.svg" width="100%">
-</picture>
-
-<picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yamantaka-singh/yamantaka-singh/output/github-snake-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/yamantaka-singh/yamantaka-singh/output/github-snake.svg">
   <img alt="Contribution grid eaten by a snake" src="https://raw.githubusercontent.com/yamantaka-singh/yamantaka-singh/output/github-snake.svg" width="100%">
