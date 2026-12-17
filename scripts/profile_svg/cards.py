@@ -100,6 +100,43 @@ def _bas(doc: Doc) -> None:
                                        "never video. Skipped, retried or out-of-order steps get flagged."))
 
 
+def _argus_counter(doc: Doc, cols: int) -> None:
+    """The match count climbs as the scan bar passes each column; the final value is visible by default."""
+    step = 0.12  # seconds per column, same as the cell flip stagger
+    window = 100 * step / 6
+    doc.style(
+        f"@keyframes cflash{{0%,{window - 0.01:.2f}%{{opacity:1}}{window:.2f}%,100%{{opacity:0}}}}"
+        ".CF{opacity:0;animation:cflash 6s infinite}"
+        f"@keyframes cfinal{{0%,{100 * (cols - 1) * step / 6:.2f}%{{opacity:0}}"
+        f"{100 * (cols - 1) * step / 6 + 0.01:.2f}%,100%{{opacity:1}}}}.CL{{animation:cfinal 6s infinite}}"
+    )
+    for k in range(cols - 1):
+        doc.add(doc.text(W - PAD, 182, f"{3 * (k + 1)}/57", "display", 40, "muted", "end", cls="CF",
+                         style=f"animation-delay:{k * step:.2f}s"))
+    doc.add(doc.text(W - PAD, 182, "57/57", "display", 40, "ok", "end", cls="CL"))
+
+
+def _in_flight(doc: Doc) -> None:
+    """Upload concurrency cap: eight slots fill, the ninth request waits for one to free up."""
+    doc.style(
+        "@keyframes slot{0%{fill-opacity:0}4%,78%{fill-opacity:1}84%,100%{fill-opacity:0}}"
+        ".SLOT{fill-opacity:0;animation:slot 4s infinite}"
+        "@keyframes waiter{0%,32%{opacity:0}34%,78%{opacity:1}80%,100%{opacity:0}}"
+        ".WAIT{opacity:0;animation:waiter 4s infinite}"
+    )
+    x0, y = PAD + 122, 243
+    doc.add(doc.text(PAD, 252, "uploads in flight", "mono", 10, "muted"))
+    for k in range(8):
+        doc.add(f'<rect class="SLOT" style="animation-delay:{k * 0.15:.2f}s" x="{x0 + k * 14}" y="{y}" width="10" '
+                f'height="10" rx="2" fill="{doc.c("blue")}" stroke="{doc.c("line")}"/>')
+    qx = x0 + 8 * 14 + 10
+    doc.add(
+        f'<g class="WAIT"><rect x="{qx}" y="{y}" width="10" height="10" rx="2" fill="none" '
+        f'stroke="{doc.c("warn")}" stroke-dasharray="2 2"/>'
+        + doc.text(qx + 16, 252, "9th waits · cap 8, 60 s timeout", "mono", 10, "warn") + "</g>"
+    )
+
+
 def _argus(doc: Doc) -> None:
     doc.style(
         "@keyframes acell{0%{transform:scaleY(1);fill:var(--p)}4%{transform:scaleY(.06);fill:var(--p)}"
@@ -124,12 +161,12 @@ def _argus(doc: Doc) -> None:
             f'stroke="{doc.c("line")}"/>'
         )
     doc.add(f'<rect class="AS" x="{PAD - 4}" y="136" width="3" height="76" rx="1.5" fill="{doc.c("accent")}"/>')
+    _argus_counter(doc, cols)
     doc.add(
-        doc.text(W - PAD, 182, "57/57", "display", 40, "ok", "end"),
         doc.text(W - PAD, 200, "identical", "mono", 10, "muted", "end"),
         doc.text(PAD, 232, "one cell = one golden image, recorded from the python service", "mono", 10, "muted"),
-        doc.text(PAD, 250, "PR #41 in review · ships with a ~90 min reviewer guide", "mono", 10, "muted"),
     )
+    _in_flight(doc)
     _frame(doc, "04", "Argus → Rust", "plate-reader pipeline, one binary for the Pi",
            "↗ gluvok/argus#41", ("The number-plate reader rewritten in Rust and checked image by image",
                                  "against the Python service it replaces, so the Pi runs one binary."))

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from core import Doc, discrete, ink_path, ink_rect, lift, polyline_motion, ripple, timed_text
+from core import LOOP_START, Doc, discrete, ink_path, ink_rect, lift, polyline_motion, ripple, timed_text
 
 W, H = 1200, 450
 DUR = 9.0
@@ -114,6 +114,78 @@ def _packets(doc: Doc) -> None:
     _label(doc, 960, NODE_TOP - 12, "200 OK ✓ deduped on key", [(7.7, 8.9)], "ok")
 
 
+ROAD_Y = 272
+TRUCK_STOP = 583  # truck centred under Hermes, on the weighbridge
+
+
+def _keyed(attr: str, points: list[tuple[float, str]]) -> str:
+    """SMIL animation on the loop timeline from (second, value) points."""
+    times = ";".join(f"{t / DUR:.4f}" for t, _ in points)
+    values = ";".join(v for _, v in points)
+    return (f'<animate attributeName="{attr}" begin="{LOOP_START}s" dur="{DUR}s" repeatCount="indefinite" '
+            f'keyTimes="{times}" values="{values}"/>')
+
+
+def _truck(doc: Doc) -> None:
+    """A truck drives in, is photographed under the cameras, weighed under Hermes, then leaves."""
+    ink, muted = doc.c("text"), doc.c("muted")
+    doc.add(
+        f'<path d="M30 {ROAD_Y + 2}H720" stroke="{muted}" stroke-opacity=".35" stroke-dasharray="6 6"/>',
+        f'<path d="M552 {ROAD_Y + 2}H658" stroke="{muted}" stroke-width="4" stroke-linecap="round"/>',
+        doc.text(552, ROAD_Y + 20, "weighbridge", "mono", 9, "muted"),
+    )
+    body = (
+        f'<rect x="0" y="-18" width="28" height="14" rx="2" fill="{doc.c("panel")}" stroke="{ink}" stroke-width="1.3"/>'
+        f'<path d="M28 -4V-13h8l6 6v3z" fill="{doc.c("panel")}" stroke="{ink}" stroke-width="1.3"/>'
+        f'<circle cx="8" cy="-2" r="3" fill="{ink}"/><circle cx="34" cy="-2" r="3" fill="{ink}"/>'
+    )
+    route = [(-60, ROAD_Y), (TRUCK_STOP - 21, ROAD_Y), (700, ROAD_Y)]
+    doc.add(
+        '<g opacity="0">' + polyline_motion(route, [(0, 0), (2.3, 1), (3.2, 1), (3.9, 2), (DUR, 2)], DUR)
+        + discrete("opacity", [(0.0, 3.9)], DUR) + body + "</g>"
+    )
+
+
+def _node_details(doc: Doc) -> None:
+    cam_x, cam_w = NODES["cam"][0], NODES["cam"][1]
+    ax, aw = NODES["argus"][0], NODES["argus"][1]
+    hx, hw = NODES["hermes"][0], NODES["hermes"][1]
+    flash = (f'<rect x="{cam_x}" y="{NODE_TOP}" width="{cam_w}" height="{NODE_H}" rx="12" fill="{doc.c("text")}" '
+             f'opacity="0">{discrete("opacity", [(0.35, 0.5)], DUR, on=".35")}</rect>')
+    tiers = []
+    for k in range(4):  # the 4-tier OCR cascade: tier 1 misses, tier 2 reads the plate
+        x = ax + aw - 16 - (4 - k) * 12
+        tiers.append(f'<rect x="{x}" y="{NODE_TOP + 14}" width="8" height="8" rx="2" fill="none" '
+                     f'stroke="{doc.c("muted")}"/>')
+        if k < 2:
+            color = doc.c("warn") if k == 0 else doc.c("ok")
+            at = 1.25 + k * 0.2
+            tiers.append(f'<rect x="{x}" y="{NODE_TOP + 14}" width="8" height="8" rx="2" fill="{color}" opacity="0">'
+                         f'{discrete("opacity", [(at, 2.4)], DUR)}</rect>')
+    track_w = hw - 32
+    gauge = (
+        f'<rect x="{hx + 16}" y="{NODE_TOP + 90}" width="{track_w}" height="4" rx="2" fill="{doc.c("line")}"/>'
+        f'<rect x="{hx + 16}" y="{NODE_TOP + 90}" width="0" height="4" rx="2" fill="{doc.c("ok")}">'
+        + _keyed("width", [(0, "0"), (2.5, "0"), (3.0, str(track_w)), (3.6, str(track_w)), (3.7, "0"), (DUR, "0")])
+        + "</rect>"
+    )
+    doc.add(flash, *tiers, gauge)
+
+
+def _countdown(doc: Doc) -> None:
+    """While the weighment waits in the outbox, a ring sweeps once per retry."""
+    _, oy, _, _ = OUTBOX
+    cx, cy, r = BREAK_X, oy + LANE, 12
+    c = 2 * 3.14159 * r
+    sweeps = [(0, f"{c:.1f}"), (4.4, f"{c:.1f}"), (5.1, "0"), (5.11, f"{c:.1f}"), (5.8, "0"), (5.81, f"{c:.1f}"),
+              (6.5, "0"), (DUR, "0")]
+    doc.add(
+        f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{doc.c("warn")}" stroke-width="1.5" '
+        f'stroke-dasharray="{c:.1f}" transform="rotate(-90 {cx} {cy})" opacity="0">'
+        + _keyed("stroke-dashoffset", sweeps) + discrete("opacity", [(4.4, 6.6)], DUR) + "</circle>"
+    )
+
+
 def build(doc: Doc) -> None:
     doc.add(
         doc.text(40, 50, "Gluvok · edge-to-cloud weighbridge automation", "body", 16, "text"),
@@ -125,7 +197,10 @@ def build(doc: Doc) -> None:
     _node(doc, "argus", [(1.2, 1.8)])
     _node(doc, "hermes", [(2.6, 3.0)])
     _node(doc, "janus", [(7.7, 8.9)])
+    _node_details(doc)
+    _truck(doc)
     _snap(doc)
+    _countdown(doc)
     _packets(doc)
     doc.add(
         f'<rect x="40" y="{H - 37}" width="10" height="10" fill="{doc.c("blue")}"/>',
