@@ -26,7 +26,7 @@ logging.getLogger("fontTools.subset").setLevel(logging.ERROR)
 FONT_DIR = Path(__file__).parent / "fonts"
 
 FONT_FILES = {
-    "display": "Gloock-Regular.ttf",  # high-contrast display serif, 20px and up only
+    "display": "Poppins-Medium.ttf",  # headings, 20px and up (Anthropic brand heading face)
     "body": "BricolageGrotesque-Regular.ttf",  # ink-trap grotesque for labels and body text
     "mono": "IBMPlexMono-Regular.ttf",  # technical labels only
 }
