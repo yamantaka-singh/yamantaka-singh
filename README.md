@@ -95,9 +95,9 @@ Second-year CS (AI & ML) student at Chandigarh University. At [Gluvok](https://g
 ## Activity
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="profile-3d-contrib/profile-olive-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="profile-3d-contrib/profile-paper-light.svg">
-  <img alt="3D contribution graph, updated nightly" src="profile-3d-contrib/profile-olive-dark.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="profile-3d-contrib/profile-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="profile-3d-contrib/profile-light.svg">
+  <img alt="3D contribution graph, updated nightly" src="profile-3d-contrib/profile-dark.svg" width="100%">
 </picture>
 
 <picture>

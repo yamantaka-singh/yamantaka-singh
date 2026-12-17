@@ -31,7 +31,7 @@ def _lane(doc: Doc, row: int, label: str, stats: str, prs) -> None:
     base = 0.2 + row * 0.15
     lane = draw_on(doc, f"ln{row}", LANE_X1 - LANE_X0, 1.1, base)
     doc.add(
-        doc.text(40, y + 6, label, "display", 26, "text"),
+        doc.text(40, y + 6, label, "display", 20, "text"),
         doc.text(40, y + 25, stats, "mono", 11, "muted"),
         f'<path class="{lane}" d="M{LANE_X0} {y}H{LANE_X1}" stroke="{doc.c("line")}" stroke-width="2"/>',
     )
@@ -58,7 +58,7 @@ def _lane(doc: Doc, row: int, label: str, stats: str, prs) -> None:
 def build(doc: Doc) -> None:
     _css(doc)
     doc.add(
-        doc.text(40, 46, "Pull requests in projects I don't own", "mono", 13, "text"),
+        doc.text(40, 46, "Pull requests in projects I don't own", "display", 16, "text"),
         f'<circle cx="{W - 190}" cy="42" r="6" fill="{doc.c("accent")}"/>',
         doc.text(W - 178, 46, "merged", "mono", 11, "muted"),
         f'<circle cx="{W - 100}" cy="42" r="6" fill="{doc.c("bg")}" stroke="{doc.c("text")}" stroke-width="2"/>',

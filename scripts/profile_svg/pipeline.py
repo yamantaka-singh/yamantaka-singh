@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from core import Doc, discrete, polyline_motion, timed_text
+from core import Doc, discrete, ink_path, ink_rect, lift, polyline_motion, timed_text
 
 W, H = 1200, 450
 DUR = 9.0
@@ -21,22 +21,24 @@ BREAK_X = 835
 ACK_X = 1060
 
 
+NODE_ORDER = ("cam", "argus", "hermes", "janus")
+
+
 def _node(doc: Doc, key: str, flash: list[tuple[float, float]]) -> None:
     x, w, title, lines = NODES[key]
+    delay = 0.2 + NODE_ORDER.index(key) * 0.3
     doc.add(
-        f'<rect x="{x}" y="{NODE_TOP}" width="{w}" height="{NODE_H}" fill="{doc.c("panel")}" '
-        f'stroke="{doc.c("line")}" stroke-width="1.5">'
-        + discrete("stroke", flash, DUR, doc.c("accent"), doc.c("line"))
-        + "</rect>",
-        doc.text(x + 16, NODE_TOP + 36, title, "display", 30, "text"),
+        ink_rect(doc, x, NODE_TOP, w, NODE_H, delay, rx=12,
+                 inner=discrete("stroke", flash, DUR, doc.c("accent"), doc.c("line"))),
+        lift(doc, delay + 0.5),
+        doc.text(x + 16, NODE_TOP + 36, title, "display", 24, "text"),
         doc.text(x + 16, NODE_TOP + 62, lines[0], "mono", 11, "muted"),
         doc.text(x + 16, NODE_TOP + 80, lines[1], "mono", 11, "muted"),
+        "</g>",
     )
 
 
 def _wires(doc: Doc) -> None:
-    doc.style(".W{stroke-dasharray:4 6;fill:none;stroke-width:1.5}")
-    stroke = doc.c("line")
     ox, oy, ow, oh = OUTBOX
     paths = (
         f"M170 {MID_Y}H230",
@@ -45,16 +47,17 @@ def _wires(doc: Doc) -> None:
         f"M{BREAK_X} {MID_Y}V{oy}",
         f"M{ox + ow} {oy + LANE}H{ACK_X}V{NODE_TOP + NODE_H}",
     )
-    doc.add(*(f'<path class="W" d="{d}" stroke="{stroke}"/>' for d in paths))
+    doc.add(*(ink_path(doc, d, 1.1 + i * 0.15, dur=0.6, tip=True) for i, d in enumerate(paths)))
     doc.add(
-        f'<rect x="{ox}" y="{oy}" width="{ow}" height="{oh}" fill="{doc.c("panel")}" stroke="{doc.c("line")}" '
-        'stroke-width="1.5" stroke-dasharray="3 3"/>',
-        doc.text(ox + 16, oy + 50, "Outbox · SQLite", "mono", 12, "text"),
+        ink_rect(doc, ox, oy, ow, oh, 1.6, rx=12),
+        lift(doc, 2.0),
+        doc.text(ox + 16, oy + 50, "Outbox · SQLite", "display", 15, "text"),
         doc.text(ox + 16, oy + 68, "UUIDv7 idempotency key", "mono", 11, "muted"),
+        "</g>",
     )
 
 
-def _packet(doc: Doc, points, stops, visible, color="accent") -> None:
+def _packet(doc: Doc, points, stops, visible, color="blue") -> None:
     doc.add(
         f'<rect x="-6" y="-6" width="12" height="12" fill="{doc.c(color)}" opacity="0">'
         + polyline_motion(points, stops, DUR)
@@ -82,7 +85,7 @@ def _packets(doc: Doc) -> None:
 
 def build(doc: Doc) -> None:
     doc.add(
-        doc.text(40, 50, "Gluvok · edge-to-cloud weighbridge automation", "mono", 13, "text"),
+        doc.text(40, 50, "Gluvok · edge-to-cloud weighbridge automation", "display", 16, "text"),
         doc.text(W - 40, 50, "argus · hermes · janus · iris", "mono", 11, "muted", "end"),
         f'<path d="M40 66H{W - 40}" stroke="{doc.c("line")}"/>',
     )
@@ -93,7 +96,7 @@ def build(doc: Doc) -> None:
     _node(doc, "janus", [(7.7, 8.9)])
     _packets(doc)
     doc.add(
-        f'<rect x="40" y="{H - 37}" width="10" height="10" fill="{doc.c("accent")}"/>',
+        f'<rect x="40" y="{H - 37}" width="10" height="10" fill="{doc.c("blue")}"/>',
         doc.text(40, H - 28, "    packet   × fault   ↻ outbox retry   ✓ idempotent ack   — a failed upload is never lost, "
                  "a replay never double-counts", "mono", 11, "muted"),
     )

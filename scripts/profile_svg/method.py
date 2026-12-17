@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from core import Doc, discrete, polyline_motion, timed_text
+from core import Doc, discrete, ink_rect, lift, polyline_motion, timed_text
 
 W, H = 1200, 330
 DUR = 10.0
@@ -37,15 +37,16 @@ def _stage(doc: Doc, i: int) -> None:
     name, line1, line2 = STAGES[i]
     x = X0 + i * (BOX_W + GAP)
     color = doc.c("ok") if name == "Ship" else doc.c("accent")
+    delay = 0.2 + i * 0.25
     doc.add(
-        f'<rect x="{x}" y="{TOP}" width="{BOX_W}" height="{BOX_H}" fill="{doc.c("panel")}" '
-        f'stroke="{doc.c("line")}" stroke-width="1.5">'
-        + discrete("stroke", FLASH[i], DUR, color, doc.c("line"))
-        + "</rect>",
-        doc.text(x + 16, TOP + 40, name, "display", 30, "text"),
+        ink_rect(doc, x, TOP, BOX_W, BOX_H, delay, rx=12,
+                 inner=discrete("stroke", FLASH[i], DUR, color, doc.c("line"))),
+        lift(doc, delay + 0.5),
+        doc.text(x + 16, TOP + 40, name, "display", 22, "text"),
         doc.text(x + 16, TOP + 64, line1, "mono", 11, "muted"),
         doc.text(x + 16, TOP + 80, line2, "mono", 11, "muted"),
         doc.text(x + 16, TOP - 12, f"{i + 1:02d}", "mono", 10, "muted"),
+        "</g>",
     )
     if i < len(STAGES) - 1:
         doc.add(
@@ -63,9 +64,10 @@ def _token(doc: Doc) -> None:
              (4.5, 5), (4.9, 6), (5.2, 7), (6.0, 7), (6.2, 8), (6.8, 8), (7.0, 9), (7.6, 9), (7.8, 10), (8.6, 10),
              (9.0, 11), (DUR, 11)]
     doc.add(
-        f'<rect x="-7" y="-7" width="14" height="14" fill="{doc.c("accent")}">'
+        f'<rect x="-7" y="-7" width="14" height="14" rx="3" fill="{doc.c("blue")}" opacity="0">'
         + polyline_motion(route, stops, DUR)
-        + discrete("fill", [(9.0, DUR)], DUR, doc.c("ok"), doc.c("accent"))
+        + discrete("fill", [(9.0, DUR)], DUR, doc.c("ok"), doc.c("blue"))
+        + discrete("opacity", [(0.0, DUR)], DUR)
         + "</rect>"
     )
 
@@ -73,7 +75,7 @@ def _token(doc: Doc) -> None:
 def build(doc: Doc) -> None:
     doc.style(".W{stroke-dasharray:4 6;fill:none;stroke-width:1.5}")
     doc.add(
-        doc.text(40, 46, "agentic-dev · my multi-agent setup for Claude Code", "mono", 13, "text"),
+        doc.text(40, 46, "agentic-dev · my multi-agent setup for Claude Code", "display", 16, "text"),
         doc.text(W - 40, 46, "I write the spec, tests and review; agents write most of the code", "mono", 11,
                  "muted", "end"),
     )
@@ -91,7 +93,7 @@ def build(doc: Doc) -> None:
         timed_text(doc, _cx(5), TOP - 12, "merged ✓", [(9.0, 9.9)], DUR, "ok", anchor="middle"),
     )
     _token(doc)
-    doc.add(doc.text(40, H - 26, "Agent output is treated as wrong until it is measured", "serif", 20, "muted"))
+    doc.add(doc.text(40, H - 26, "Agent output is treated as wrong until it is measured", "serif", 17, "muted"))
 
 
 SPEC = {

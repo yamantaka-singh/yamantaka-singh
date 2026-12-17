@@ -26,40 +26,45 @@ logging.getLogger("fontTools.subset").setLevel(logging.ERROR)
 FONT_DIR = Path(__file__).parent / "fonts"
 
 FONT_FILES = {
-    "display": "BigShoulders-Regular.ttf",
+    "display": "Outfit-Regular.ttf",  # geometric sans standing in for Poppins
     "mono": "IBMPlexMono-Regular.ttf",
-    "serif": "InstrumentSerif-Regular.ttf",
+    "serif": "Lora-Regular.ttf",
 }
 
+# Anthropic brand palette: cream / dark, clay primary accent, blue and green secondary accents.
+# `accent_text` is a darker or lighter clay so accent-coloured text keeps readable contrast.
 PALETTES = {
-    # Dark: olive. Surfaces lean toward dried moss; the accent is olive, faults are muted amber.
     "dark": {
-        "bg": "#11130D",
-        "panel": "#181B12",
-        "line": "#2E3423",
-        "grid": "#1D2116",
-        "text": "#E7E5D2",
-        "muted": "#8F9479",
-        "accent": "#A9BA5B",
-        "onaccent": "#11130D",
-        "ok": "#D4E39C",
-        "warn": "#E08A4B",
+        "bg": "#141413",
+        "panel": "#1E1D1B",
+        "line": "#3A3934",
+        "text": "#FAF9F5",
+        "muted": "#B0AEA5",
+        "accent": "#D97757",
+        "accent_text": "#E3967A",
+        "onaccent": "#141413",
+        "blue": "#6A9BCC",
+        "ok": "#9BB07C",
+        "warn": "#E3967A",
     },
     "light": {
-        "bg": "#F3EFE4",
-        "panel": "#EBE6D8",
-        "line": "#CFC8B6",
-        "grid": "#E2DCCB",
-        "text": "#121413",
-        "muted": "#62665F",
-        "accent": "#E0450B",
-        "onaccent": "#121413",
-        "ok": "#1E7A5F",
-        "warn": "#E0450B",
+        "bg": "#FAF9F5",
+        "panel": "#F0EEE6",
+        "line": "#D6D3C7",
+        "text": "#141413",
+        "muted": "#6B6A64",
+        "accent": "#D97757",
+        "accent_text": "#B4532F",
+        "onaccent": "#141413",
+        "blue": "#4F7FAE",
+        "ok": "#5E7047",
+        "warn": "#B4532F",
     },
 }
 
 EASE = "cubic-bezier(.2,.8,.2,1)"
+# Looping system animations start once the diagram has finished drawing itself in.
+LOOP_START = 2.4
 
 REDUCED_MOTION = "@media (prefers-reduced-motion: reduce){*{animation:none!important}}"
 
@@ -135,7 +140,8 @@ class Doc:
         self.used[font].update(s)
         self.fonts.width(font, s, size)  # fails fast on a missing glyph
         attrs = [f'x="{x:.1f}"', f'y="{y:.1f}"', f'font-family="F{font}"', f'font-size="{size}"']
-        attrs.append(f'fill="{self.c(fill)}"')
+        colour = self.pal.get("accent_text", self.c(fill)) if fill == "accent" else self.c(fill)
+        attrs.append(f'fill="{colour}"')
         if anchor:
             attrs.append(f'text-anchor="{anchor}"')
         if ls:
@@ -184,7 +190,7 @@ def discrete(attr: str, intervals: list[tuple[float, float]], dur: float, on: st
     key_times = ";".join(f"{k:.4f}" for k in keys)
     values = ";".join(points[k] for k in keys)
     return (
-        f'<animate attributeName="{attr}" dur="{dur}s" repeatCount="indefinite" '
+        f'<animate attributeName="{attr}" begin="{LOOP_START}s" dur="{dur}s" repeatCount="indefinite" '
         f'calcMode="discrete" keyTimes="{key_times}" values="{values}"/>'
     )
 
@@ -198,7 +204,7 @@ def polyline_motion(points: list[tuple[float, float]], stops: list[tuple[float, 
     key_points = ";".join(f"{at[i]:.4f}" for _, i in stops)
     path = "M" + "L".join(f"{x:.0f} {y:.0f}" for x, y in points)
     return (
-        f'<animateMotion dur="{dur}s" repeatCount="indefinite" calcMode="linear" path="{path}" '
+        f'<animateMotion begin="{LOOP_START}s" dur="{dur}s" repeatCount="indefinite" calcMode="linear" path="{path}" '
         f'keyTimes="{key_times}" keyPoints="{key_points}"/>'
     )
 
@@ -219,3 +225,67 @@ def draw_on(doc: Doc, name: str, length: float, dur: float, delay: float) -> str
         f"@keyframes {name}{{from{{stroke-dashoffset:{length:.0f}}}}}"
     )
     return name
+
+
+INK_CSS = (
+    "@keyframes ink{from{stroke-dashoffset:1}}@keyframes bloom{from{fill-opacity:0}}"
+    "@keyframes lift{from{opacity:0;transform:translateY(6px)}}"
+    f".INK{{stroke-dasharray:1;animation:ink var(--t,.9s) {EASE} var(--w,0s) both,"
+    "bloom .6s ease-out calc(var(--w,0s) + var(--t,.9s) * .6) both}"
+    f".LIFT{{animation:lift .6s {EASE} var(--w,0s) both}}"
+)
+
+
+def _ink_css(doc: Doc) -> None:
+    if INK_CSS not in doc.css:
+        doc.style(INK_CSS)
+
+
+def pen_tip(doc: Doc, path: str, delay: float, dur: float) -> str:
+    """A clay dot that rides the stroke while it is being drawn: the 'pen' of the drawn-live concept."""
+    return (
+        f'<circle r="3.5" fill="{doc.c("accent")}" opacity="0">'
+        f'<animateMotion path="{path}" begin="{delay:.2f}s" dur="{dur:.2f}s" fill="freeze" '
+        f'calcMode="spline" keyTimes="0;1" keyPoints="0;1" keySplines=".2 .8 .2 1"/>'
+        f'<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.85;1" begin="{delay:.2f}s" '
+        f'dur="{dur:.2f}s" fill="freeze"/></circle>'
+    )
+
+
+def rounded_rect_path(x: float, y: float, w: float, h: float, r: float) -> str:
+    """Same outline and start point as an SVG <rect rx>, so a pen tip can follow its stroke."""
+    return (
+        f"M{x + r} {y}H{x + w - r}A{r} {r} 0 0 1 {x + w} {y + r}V{y + h - r}"
+        f"A{r} {r} 0 0 1 {x + w - r} {y + h}H{x + r}A{r} {r} 0 0 1 {x} {y + h - r}"
+        f"V{y + r}A{r} {r} 0 0 1 {x + r} {y}Z"
+    )
+
+
+def ink_rect(doc: Doc, x: float, y: float, w: float, h: float, delay: float, *, rx: float = 10,
+             fill: str = "panel", stroke: str = "line", sw: float = 1.5, dur: float = 0.9, tip: bool = True,
+             extra: str = "", inner: str = "") -> str:
+    """A rounded box that inks its outline in, then fills."""
+    _ink_css(doc)
+    rect = (
+        f'<rect class="INK" style="--w:{delay:.2f}s;--t:{dur:.2f}s" pathLength="1" x="{x}" y="{y}" width="{w}" '
+        f'height="{h}" rx="{rx}" fill="{doc.c(fill)}" stroke="{doc.c(stroke)}" stroke-width="{sw}" {extra}>'
+        f"{inner}</rect>"
+    )
+    return rect + (pen_tip(doc, rounded_rect_path(x, y, w, h, rx), delay, dur) if tip else "")
+
+
+def ink_path(doc: Doc, d: str, delay: float, *, stroke: str = "muted", sw: float = 1.5, dur: float = 0.9,
+             tip: bool = False, extra: str = "", opacity: float = 0.55) -> str:
+    """An open stroke that inks itself in."""
+    _ink_css(doc)
+    path = (
+        f'<path class="INK" style="--w:{delay:.2f}s;--t:{dur:.2f}s" pathLength="1" d="{d}" fill="none" '
+        f'stroke="{doc.c(stroke)}" stroke-opacity="{opacity}" stroke-width="{sw}" {extra}/>'
+    )
+    return path + (pen_tip(doc, d, delay, dur) if tip else "")
+
+
+def lift(doc: Doc, delay: float) -> str:
+    """Opening tag for a group that fades and rises in."""
+    _ink_css(doc)
+    return f'<g class="LIFT" style="--w:{delay:.2f}s">'

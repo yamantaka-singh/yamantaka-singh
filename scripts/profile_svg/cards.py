@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import random
 
-from core import Doc, short_hash
+from core import Doc, ink_rect, lift, short_hash
 
 W, H = 590, 340
 PAD = 24
@@ -15,9 +15,7 @@ def _pct(t: float, dur: float) -> str:
 
 
 def _panel(doc: Doc) -> None:
-    doc.add(
-        f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" fill="{doc.c("panel")}" stroke="{doc.c("line")}"/>',
-    )
+    doc.add(ink_rect(doc, 1, 1, W - 2, H - 2, 0.1, rx=16, dur=1.3))
 
 
 def _frame(doc: Doc, idx: str, title: str, subtitle: str, link: str, about: tuple[str, ...]) -> None:
@@ -25,14 +23,14 @@ def _frame(doc: Doc, idx: str, title: str, subtitle: str, link: str, about: tupl
     doc.add(
         doc.text(PAD, 36, idx, "mono", 11, "muted"),
         doc.text(W - PAD, 36, link, "mono", 11, "muted", "end"),
-        doc.text(PAD, 78, title, "display", 42, "text"),
+        doc.text(PAD, 78, title, "display", 34, "text"),
         doc.text(PAD, 101, subtitle, "mono", 12, "muted"),
         f'<path d="M{PAD} 272H{W - PAD}" stroke="{doc.c("line")}"/>',
     )
     for i, line in enumerate(about):
-        if doc.width(line, "serif", 17) > W - 2 * PAD:
+        if doc.width(line, "serif", 14.5) > W - 2 * PAD:
             raise ValueError(f"card description line too wide: {line!r}")
-        doc.add(doc.text(PAD, 299 + i * 22, line, "serif", 17, "text"))
+        doc.add(doc.text(PAD, 299 + i * 22, line, "serif", 14.5, "text"))
 
 
 def _unlearn(doc: Doc) -> None:
@@ -229,7 +227,9 @@ def _argus(doc: Doc) -> None:
 def _spec(name: str, title: str, desc: str, fn) -> dict:
     def build(doc: Doc) -> None:
         _panel(doc)
+        doc.add(lift(doc, 0.7))
         fn(doc)
+        doc.add("</g>")
 
     return {"name": name, "size": (W, H), "title": title, "desc": desc, "build": build}
 
