@@ -219,7 +219,7 @@ def _argus(doc: Doc) -> None:
         doc.text(PAD, 232, "one cell = one golden image, recorded from the python service", "mono", 10, "muted"),
         doc.text(PAD, 250, "PR #41 in review · ships with a ~90 min reviewer guide", "mono", 10, "muted"),
     )
-    _frame(doc, "04", "Argus in Rust", "plate-reader pipeline, one binary for the Pi",
+    _frame(doc, "04", "Argus → Rust", "plate-reader pipeline, one binary for the Pi",
            "↗ gluvok/argus#41", ("The number-plate reader rewritten in Rust and checked image by image",
                                  "against the Python service it replaces, so the Pi runs one binary."))
 
