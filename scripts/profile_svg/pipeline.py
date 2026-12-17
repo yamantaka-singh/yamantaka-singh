@@ -75,8 +75,8 @@ def _packets(doc: Doc) -> None:
     _packet(doc, route, [(0, 0), (3.0, 0), (3.8, 1), (4.4, 2), (6.6, 2), (7.3, 3), (7.7, 4), (DUR, 4)], [(3.0, 7.8)])
     _label(doc, 248, NODE_TOP - 12, "plate ✓", [(1.2, 2.4)], "ok")
     _label(doc, 518, NODE_TOP - 12, "weighed ✓", [(2.6, 3.6)], "ok")
-    _label(doc, BREAK_X + 12, MID_Y - 12, "× link down", [(3.8, 5.2)])
-    _label(doc, ox, oy + oh + 22, "↻ retry every 30 s", [(4.4, 5.0), (5.4, 6.0), (6.2, 6.6)], "accent", "mono")
+    _label(doc, BREAK_X + 12, MID_Y - 12, "× link down", [(3.8, 5.2)], "warn")
+    _label(doc, ox, oy + oh + 22, "↻ retry every 30 s", [(4.4, 5.0), (5.4, 6.0), (6.2, 6.6)], "warn", "mono")
     _label(doc, 960, NODE_TOP - 12, "200 OK ✓ deduped on key", [(7.7, 8.9)], "ok")
 
 

@@ -132,8 +132,8 @@ def _gitglobe(doc: Doc) -> None:
                            "all of open source with stars hidden, then lays it out as a 3-D map."))
 
 
-BAS_LOG = (("aspirate", "done", "ok"), ("dispense", "done", "ok"), ("mix", "retried", "accent"),
-           ("seal", "out of order", "accent"))
+BAS_LOG = (("aspirate", "done", "ok"), ("dispense", "done", "ok"), ("mix", "retried", "warn"),
+           ("seal", "out of order", "warn"))
 
 
 def _bas_css(doc: Doc, dur: float) -> None:

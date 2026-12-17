@@ -19,7 +19,7 @@ jobs:
           github_user_name: yamantaka-singh
           outputs: |
             dist/github-snake.svg?color_snake=#E0450B&color_dots=#EBE6D8,#F2C9B2,#EC9466,#E0450B,#9A2E06
-            dist/github-snake-dark.svg?palette=github-dark&color_snake=#FF5B1F&color_dots=#161b22,#3a2418,#6e3317,#b44517,#ff5b1f
+            dist/github-snake-dark.svg?palette=github-dark&color_snake=#C2D46E&color_dots=#161b22,#2E3423,#4F5E28,#7D8F3C,#A9BA5B
       - name: Deploy to Output Branch
         uses: peaceiris/actions-gh-pages@v3
         with:

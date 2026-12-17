@@ -32,16 +32,18 @@ FONT_FILES = {
 }
 
 PALETTES = {
+    # Dark: olive. Surfaces lean toward dried moss; the accent is olive, faults are muted amber.
     "dark": {
-        "bg": "#0C0E0D",
-        "panel": "#131615",
-        "line": "#2A2F2C",
-        "grid": "#1D211F",
-        "text": "#ECE7DA",
-        "muted": "#8C918A",
-        "accent": "#FF5B1F",
-        "onaccent": "#0C0E0D",
-        "ok": "#7FD1B9",
+        "bg": "#11130D",
+        "panel": "#181B12",
+        "line": "#2E3423",
+        "grid": "#1D2116",
+        "text": "#E7E5D2",
+        "muted": "#8F9479",
+        "accent": "#A9BA5B",
+        "onaccent": "#11130D",
+        "ok": "#D4E39C",
+        "warn": "#E08A4B",
     },
     "light": {
         "bg": "#F3EFE4",
@@ -53,6 +55,7 @@ PALETTES = {
         "accent": "#E0450B",
         "onaccent": "#121413",
         "ok": "#1E7A5F",
+        "warn": "#E0450B",
     },
 }
 
