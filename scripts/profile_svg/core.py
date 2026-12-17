@@ -27,7 +27,7 @@ FONT_DIR = Path(__file__).parent / "fonts"
 
 FONT_FILES = {
     "display": "Poppins-Medium.ttf",  # headings, 20px and up (Anthropic brand heading face)
-    "body": "BricolageGrotesque-Regular.ttf",  # ink-trap grotesque for labels and body text
+    "body": "Lora-Regular.ttf",  # body text and labels (Anthropic brand body face)
     "mono": "IBMPlexMono-Regular.ttf",  # technical labels only
 }
 
