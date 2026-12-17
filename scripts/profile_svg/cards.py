@@ -44,8 +44,11 @@ def _unlearn(doc: Doc) -> None:
         f".UD{{opacity:0;animation:udot {dur}s infinite}}"
         f"@keyframes uroll{{0%,{p(1.0)}{{opacity:0}}{p(1.1)},{p(3.8)}{{opacity:1}}{p(3.9)},100%{{opacity:0}}}}"
         f".UR{{opacity:0;animation:uroll {dur}s infinite}}"
-        f"@keyframes ucut{{0%,{p(1.2)}{{opacity:1}}{p(1.6)},{p(2.2)}{{opacity:.12}}"
-        f"{p(2.6)}{{opacity:1;fill:var(--ok)}}{p(6.2)}{{fill:var(--ok)}}{p(6.8)},100%{{opacity:1;fill:var(--l)}}}}"
+        f"@keyframes ucut{{0%,{p(1.2)}{{opacity:1;transform:none}}"
+        f"{p(1.7)},{p(2.1)}{{opacity:0;transform:translateY(-28px)}}"
+        f"{p(2.12)}{{opacity:0;transform:translateY(10px);fill:var(--ok)}}"
+        f"{p(2.6)}{{opacity:1;transform:none;fill:var(--ok)}}{p(6.2)}{{fill:var(--ok)}}"
+        f"{p(6.8)},100%{{opacity:1;fill:var(--l)}}}}"
         f".UC{{animation:ucut {dur}s infinite both}}"
         f"@keyframes ustamp{{0%,{p(3.6)}{{opacity:0;transform:rotate(-5deg) scale(1.25)}}"
         f"{p(3.8)},{p(6.4)}{{opacity:1;transform:rotate(-5deg) scale(1)}}{p(6.6)},100%{{opacity:0;transform:rotate(-5deg)}}}}"
@@ -197,8 +200,13 @@ def _bas(doc: Doc) -> None:
 
 def _argus(doc: Doc) -> None:
     doc.style(
-        "@keyframes acell{0%{fill:var(--p)}6%{fill:var(--a)}12%,82%{fill:var(--o)}92%,100%{fill:var(--p)}}"
-        ".AC{animation:acell 6s infinite both}"
+        "@keyframes acell{0%{transform:scaleY(1);fill:var(--p)}4%{transform:scaleY(.06);fill:var(--p)}"
+        "4.1%{fill:var(--a)}8%{transform:scaleY(1);fill:var(--a)}14%,84%{transform:scaleY(1);fill:var(--o)}"
+        "88%{transform:scaleY(.06);fill:var(--o)}88.1%{fill:var(--p)}92%,100%{transform:scaleY(1);fill:var(--p)}}"
+        ".AC{transform-box:fill-box;transform-origin:center;animation:acell 6s infinite both}"
+        "@keyframes ascan{0%{transform:translateX(0);opacity:1}38%{transform:translateX(437px);opacity:1}"
+        "39%,100%{transform:translateX(437px);opacity:0}}"
+        ".AS{animation:ascan 6s linear infinite}"
     )
     cell, gap, cols = 18, 5, 19
     vars_ = f'--p:{doc.c("bg")};--a:{doc.c("accent")};--o:{doc.c("ok")}'
@@ -209,10 +217,11 @@ def _argus(doc: Doc) -> None:
     for i in range(57):
         r, c = divmod(i, cols)
         doc.add(
-            f'<rect class="AC" style="{vars_};animation-delay:{i * 0.05:.2f}s" x="{PAD + c * (cell + gap)}" '
+            f'<rect class="AC" style="{vars_};animation-delay:{c * 0.12 + r * 0.04:.2f}s" x="{PAD + c * (cell + gap)}" '
             f'y="{142 + r * (cell + gap)}" width="{cell}" height="{cell}" fill="{doc.c("bg")}" '
             f'stroke="{doc.c("line")}"/>'
         )
+    doc.add(f'<rect class="AS" x="{PAD - 4}" y="136" width="3" height="76" rx="1.5" fill="{doc.c("accent")}"/>')
     doc.add(
         doc.text(W - PAD, 182, "57/57", "display", 40, "ok", "end"),
         doc.text(W - PAD, 200, "identical", "mono", 10, "muted", "end"),

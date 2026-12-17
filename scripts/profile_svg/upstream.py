@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from core import EASE, Doc, draw_on
+from core import Doc, draw_on
 
 W, H = 1200, 380
 LANE_X0, LANE_X1 = 300, 1160
@@ -17,13 +17,6 @@ LANES = (
     ("Netflix Metaflow", "build and deploy ML systems", ((3501, False), (3502, False))),
     ("ListenBrainz Mobile", "listening history on Android", tuple((n, False) for n in range(781, 786))),
 )
-
-
-def _css(doc: Doc) -> None:
-    doc.style(
-        "@keyframes npop{from{transform:scale(0)}}"
-        f".N{{transform-box:fill-box;transform-origin:center;animation:npop .4s {EASE} both}}"
-    )
 
 
 def _lane(doc: Doc, row: int, label: str, stats: str, prs) -> None:
@@ -45,18 +38,20 @@ def _lane(doc: Doc, row: int, label: str, stats: str, prs) -> None:
             f'stroke="{color}" stroke-width="1.5" opacity="{1 if merged else .55}"/>',
             doc.text(x, y - 14, f"#{num}", "mono", 11, "text" if merged else "muted", "middle"),
         )
-        node_style = f'style="animation-delay:{delay + 0.4:.2f}s"'
-        if merged:
-            doc.add(f'<circle class="N" {node_style} cx="{x}" cy="{y}" r="7" fill="{color}"/>')
-        else:
-            doc.add(
-                f'<circle class="N" {node_style} cx="{x}" cy="{y}" r="7" fill="{doc.c("bg")}" '
-                f'stroke="{color}" stroke-width="2"/>',
-            )
+        curve = f"M{x - 38} {y + 30}C{x - 12} {y + 30} {x} {y + 22} {x} {y}"
+        paint = f'fill="{color}"' if merged else f'fill="{doc.c("bg")}" stroke="{color}" stroke-width="2"'
+        land = delay + 0.55
+        doc.add(
+            f'<circle r="7" {paint} opacity="0"><set attributeName="opacity" to="1" begin="{delay:.2f}s"/>'
+            f'<animateMotion path="{curve}" begin="{delay:.2f}s" dur=".55s" fill="freeze" calcMode="spline" '
+            'keyTimes="0;1" keyPoints="0;1" keySplines=".2 .8 .2 1"/></circle>',
+            f'<circle cx="{x}" cy="{y}" r="7" fill="none" stroke="{color}" stroke-width="1.5" opacity="0">'
+            f'<animate attributeName="r" from="7" to="22" begin="{land:.2f}s" dur=".6s" fill="freeze"/>'
+            f'<animate attributeName="opacity" values=".8;0" begin="{land:.2f}s" dur=".6s" fill="freeze"/></circle>',
+        )
 
 
 def build(doc: Doc) -> None:
-    _css(doc)
     doc.add(
         doc.text(40, 46, "Pull requests in projects I don't own", "body", 16, "text"),
         f'<circle cx="{W - 190}" cy="42" r="6" fill="{doc.c("accent")}"/>',

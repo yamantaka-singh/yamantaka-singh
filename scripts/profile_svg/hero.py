@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from core import EASE, Doc, ink_path, ink_rect, lift, short_hash
+import random
+
+from core import Doc, ink_path, ink_rect, lift, scramble_glyph, scramble_string, short_hash
 
 W, H = 1200, 460
 X = 48
@@ -22,27 +24,18 @@ LOG_X, LOG_W, LOG_TOP, ROW_H, ROW_GAP = 772, 380, 100, 52, 12
 
 
 def _name(doc: Doc) -> None:
-    doc.style(
-        "@keyframes rise{from{transform:translateY(var(--d));opacity:0}}"
-        f".L{{animation:rise .9s {EASE} both}}"
-    )
+    rng = random.Random("".join(NAME_LINES))
     size = round(min(132, min(NAME_MAX_WIDTH / doc.width(n, "display", 1) for n in NAME_LINES)), 1)
     first = round(100 + size * 0.78)
     baselines = (first, round(first + size * 1.0))
     end_x = X
     for row, (word, base) in enumerate(zip(NAME_LINES, baselines)):
-        top = base - size * 0.95
-        clip = (
-            f'<clipPath id="slot{row}"><rect x="{X - 8}" y="{top:.0f}" width="{NAME_MAX_WIDTH + 64}" '
-            f'height="{size * 1.2:.0f}"/></clipPath><g clip-path="url(#slot{row})">'
-        )
-        parts = [clip]
+        parts = []
         x = float(X)
         for i, ch in enumerate(word):
-            style = f"--d:{size:.0f}px;animation-delay:{0.15 + row * 0.25 + i * 0.045:.2f}s"
-            parts.append(doc.text(x, base, ch, "display", size, "text", cls="L", style=style))
+            start = 0.15 + row * 0.3 + i * 0.05
+            parts.append(scramble_glyph(doc, x, base, ch, "display", size, "text", start, rng))
             x += doc.width(ch, "display", size)
-        parts.append("</g>")
         doc.add("".join(parts))
         end_x = x
     if doc.width(TAGLINE, "body", 24) > LOG_X - 48 - X:
@@ -75,7 +68,8 @@ def _log(doc: Doc) -> None:
             lift(doc, delay + 0.4),
             f'<circle cx="{spine_x}" cy="{top + ROW_H / 2}" r="4" fill="{doc.c("accent")}"/>',
             doc.text(LOG_X + 16, top + 22, tag, "body", 15, "text"),
-            doc.text(LOG_X + LOG_W - 16, top + 21, short_hash(tag + detail), "mono", 10, "muted", "end"),
+            scramble_string(doc, LOG_X + LOG_W - 16, top + 21, short_hash(tag + detail), "mono", 10, "muted",
+                            delay + 0.4, random.Random(detail), anchor="end"),
             doc.text(LOG_X + 16, top + 41, detail, "body", 13, "muted"),
             "</g>",
         )

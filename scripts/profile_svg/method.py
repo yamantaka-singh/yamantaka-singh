@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from core import Doc, discrete, ink_rect, lift, polyline_motion, timed_text
+from core import LOOP_START, Doc, discrete, ink_rect, lift, polyline_motion, timed_text
 
 W, H = 1200, 330
 DUR = 10.0
@@ -48,11 +48,28 @@ def _stage(doc: Doc, i: int) -> None:
         doc.text(x + 16, TOP - 12, f"{i + 1:02d}", "mono", 10, "muted"),
         "</g>",
     )
+    if name == "Gate":
+        doc.add(_shake(doc, x))
     if i < len(STAGES) - 1:
         doc.add(
             f'<path class="W" d="M{x + BOX_W} {TOP + 20}H{x + BOX_W + GAP}" stroke="{doc.c("line")}"/>',
             f'<path d="M{x + BOX_W + GAP - 6} {TOP + 16}l6 4-6 4" fill="none" stroke="{doc.c("muted")}"/>',
         )
+
+
+def _shake(doc: Doc, x: float) -> str:
+    """A warn-coloured outline that jitters sideways while the gate rejects the first pass."""
+    jig = "0 0;-5 0;5 0;-4 0;3 0;0 0"
+    start, step = 4.0, 0.09
+    shake_times = ";".join(f"{t / DUR:.4f}" for t in [0, *(start + k * step for k in range(6)), DUR])
+    return (
+        f'<rect x="{x}" y="{TOP}" width="{BOX_W}" height="{BOX_H}" rx="12" fill="none" stroke="{doc.c("warn")}" '
+        f'stroke-width="2" opacity="0">'
+        + discrete("opacity", [(4.0, 4.6)], DUR)
+        + f'<animateTransform attributeName="transform" type="translate" values="0 0;{jig};0 0" '
+        f'keyTimes="{shake_times}" begin="{LOOP_START}s" dur="{DUR}s" repeatCount="indefinite"/>'
+        + "</rect>"
+    )
 
 
 def _token(doc: Doc) -> None:

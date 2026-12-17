@@ -180,7 +180,8 @@ def short_hash(s: str) -> str:
     return f"{digest[:4]}:{digest[4:8]}"
 
 
-def discrete(attr: str, intervals: list[tuple[float, float]], dur: float, on: str = "1", off: str = "0") -> str:
+def discrete(attr: str, intervals: list[tuple[float, float]], dur: float, on: str = "1", off: str = "0",
+             lag: float = 0.0) -> str:
     """SMIL step animation: `attr` is `on` inside each (start, end) second interval, else `off`."""
     points = {0.0: off}
     for start, end in intervals:
@@ -190,12 +191,13 @@ def discrete(attr: str, intervals: list[tuple[float, float]], dur: float, on: st
     key_times = ";".join(f"{k:.4f}" for k in keys)
     values = ";".join(points[k] for k in keys)
     return (
-        f'<animate attributeName="{attr}" begin="{LOOP_START}s" dur="{dur}s" repeatCount="indefinite" '
+        f'<animate attributeName="{attr}" begin="{LOOP_START + lag:.2f}s" dur="{dur}s" repeatCount="indefinite" '
         f'calcMode="discrete" keyTimes="{key_times}" values="{values}"/>'
     )
 
 
-def polyline_motion(points: list[tuple[float, float]], stops: list[tuple[float, int]], dur: float) -> str:
+def polyline_motion(points: list[tuple[float, float]], stops: list[tuple[float, int]], dur: float,
+                    lag: float = 0.0) -> str:
     """animateMotion along a polyline; `stops` maps a time in seconds to the vertex index reached then."""
     seg = [math.dist(a, b) for a, b in itertools.pairwise(points)]
     total = sum(seg)
@@ -204,7 +206,8 @@ def polyline_motion(points: list[tuple[float, float]], stops: list[tuple[float, 
     key_points = ";".join(f"{at[i]:.4f}" for _, i in stops)
     path = "M" + "L".join(f"{x:.0f} {y:.0f}" for x, y in points)
     return (
-        f'<animateMotion begin="{LOOP_START}s" dur="{dur}s" repeatCount="indefinite" calcMode="linear" path="{path}" '
+        f'<animateMotion begin="{LOOP_START + lag:.2f}s" dur="{dur}s" repeatCount="indefinite" calcMode="linear" '
+        f'path="{path}" '
         f'keyTimes="{key_times}" keyPoints="{key_points}"/>'
     )
 
@@ -289,3 +292,58 @@ def lift(doc: Doc, delay: float) -> str:
     """Opening tag for a group that fades and rises in."""
     _ink_css(doc)
     return f'<g class="LIFT" style="--w:{delay:.2f}s">'
+
+
+SCRAMBLE_CSS = (
+    "@keyframes blip{0%,99%{opacity:1}100%{opacity:0}}"
+    ".SF{opacity:0;animation:blip var(--s) steps(1) var(--w) forwards}"
+    "@keyframes land{from{opacity:0;transform:translateY(-4px)}}"
+    f".SL{{animation:land .22s {EASE} var(--w) both}}"
+)
+HEX = "0123456789abcdef"
+
+
+def _scramble_css(doc: Doc) -> None:
+    if SCRAMBLE_CSS not in doc.css:
+        doc.style(SCRAMBLE_CSS)
+
+
+def scramble_glyph(doc: Doc, x: float, y: float, ch: str, font: str, size: float, fill: str, start: float,
+                   rng, *, frames: int = 6, step: float = 0.05) -> str:
+    """One character that flickers through hex digits, then settles on `ch` (the hash-resolve motif)."""
+    _scramble_css(doc)
+    parts = []
+    for f in range(frames):
+        style = f"--w:{start + f * step:.3f}s;--s:{step:.3f}s"
+        parts.append(doc.text(x, y, rng.choice(HEX), font, size, "muted", cls="SF", style=style))
+    style = f"--w:{start + frames * step:.3f}s"
+    parts.append(doc.text(x, y, ch, font, size, fill, cls="SL", style=style))
+    return "".join(parts)
+
+
+def scramble_string(doc: Doc, x: float, y: float, s: str, font: str, size: float, fill: str, start: float,
+                    rng, *, frames: int = 8, step: float = 0.06, anchor: str | None = None) -> str:
+    """A whole string that cycles through random hex of the same shape before showing the real value."""
+    _scramble_css(doc)
+    parts = []
+    for f in range(frames):
+        noise = "".join(rng.choice(HEX) if c.isalnum() else c for c in s)
+        style = f"--w:{start + f * step:.3f}s;--s:{step:.3f}s"
+        parts.append(doc.text(x, y, noise, font, size, "muted", anchor, cls="SF", style=style))
+    style = f"--w:{start + frames * step:.3f}s"
+    parts.append(doc.text(x, y, s, font, size, fill, anchor, cls="SL", style=style))
+    return "".join(parts)
+
+
+def ripple(doc: Doc, cx: float, cy: float, at: float, dur: float, color: str = "accent", r0: float = 6,
+           r1: float = 44, span: float = 0.7) -> str:
+    """A ring that expands once per loop at second `at`: something just arrived here."""
+    k = [0, max(at - 0.01, 0) / dur, at / dur, min(at + span, dur - 0.01) / dur, 1]
+    times = ";".join(f"{v:.4f}" for v in k)
+    return (
+        f'<circle cx="{cx}" cy="{cy}" r="{r0}" fill="none" stroke="{doc.c(color)}" stroke-width="1.5" opacity="0">'
+        f'<animate attributeName="r" begin="{LOOP_START}s" dur="{dur}s" repeatCount="indefinite" '
+        f'keyTimes="{times}" values="{r0};{r0};{r0};{r1};{r1}"/>'
+        f'<animate attributeName="opacity" begin="{LOOP_START}s" dur="{dur}s" repeatCount="indefinite" '
+        f'keyTimes="{times}" values="0;0;.8;0;0"/></circle>'
+    )

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from core import Doc, discrete, ink_path, ink_rect, lift, polyline_motion, timed_text
+from core import Doc, discrete, ink_path, ink_rect, lift, polyline_motion, ripple, timed_text
 
 W, H = 1200, 450
 DUR = 9.0
@@ -57,13 +57,38 @@ def _wires(doc: Doc) -> None:
     )
 
 
+TRAIL = ((0.0, 12, "1"), (0.06, 8, ".55"), (0.12, 6, ".3"), (0.18, 4, ".15"))  # lag, size, opacity
+
+
 def _packet(doc: Doc, points, stops, visible, color="blue") -> None:
-    doc.add(
-        f'<rect x="-6" y="-6" width="12" height="12" fill="{doc.c(color)}" opacity="0">'
-        + polyline_motion(points, stops, DUR)
-        + discrete("opacity", visible, DUR)
-        + "</rect>"
+    """A packet with a short comet trail: lagging copies follow the same path."""
+    for lag, size, alpha in reversed(TRAIL):
+        half = size / 2
+        doc.add(
+            f'<rect x="-{half}" y="-{half}" width="{size}" height="{size}" rx="2" fill="{doc.c(color)}" '
+            f'fill-opacity="{alpha}" opacity="0">'
+            + polyline_motion(points, stops, DUR, lag)
+            + discrete("opacity", visible, DUR, lag=lag)
+            + "</rect>"
+        )
+
+
+def _snap(doc: Doc) -> None:
+    """The Hermes-to-Janus wire breaks when the link drops and rejoins when Janus acknowledges."""
+    down = [(3.8, 7.7)]
+    gap = (
+        f'<rect x="{BREAK_X + 10}" y="{MID_Y - 4}" width="{960 - BREAK_X - 14}" height="8" fill="{doc.c("bg")}" '
+        f'opacity="0">{discrete("opacity", down, DUR)}</rect>'
     )
+    spark = (
+        f'<path d="M{BREAK_X + 4} {MID_Y - 8}l6 8-6 8M{BREAK_X + 16} {MID_Y - 8}l-6 8 6 8" fill="none" '
+        f'stroke="{doc.c("warn")}" stroke-width="1.5" opacity="0">{discrete("opacity", down, DUR)}</path>'
+    )
+    rejoin = (
+        f'<path d="M{BREAK_X} {MID_Y}H960" stroke="{doc.c("ok")}" stroke-width="2" opacity="0">'
+        f'{discrete("opacity", [(7.7, 8.5)], DUR)}</path>'
+    )
+    doc.add(gap, spark, rejoin)
 
 
 def _label(doc: Doc, x: float, y: float, s: str, visible, color="accent", font="mono") -> None:
@@ -76,6 +101,12 @@ def _packets(doc: Doc) -> None:
     _packet(doc, [(440, MID_Y), (500, MID_Y)], [(0, 0), (1.8, 0), (2.6, 1), (DUR, 1)], [(1.8, 2.7)])
     route = [(712, MID_Y), (BREAK_X, MID_Y), (BREAK_X, oy + LANE), (ACK_X, oy + LANE), (ACK_X, NODE_TOP + NODE_H)]
     _packet(doc, route, [(0, 0), (3.0, 0), (3.8, 1), (4.4, 2), (6.6, 2), (7.3, 3), (7.7, 4), (DUR, 4)], [(3.0, 7.8)])
+    doc.add(
+        ripple(doc, 230, MID_Y, 1.2, DUR, "blue"),
+        ripple(doc, 500, MID_Y, 2.6, DUR, "blue"),
+        ripple(doc, BREAK_X, oy + LANE, 4.4, DUR, "warn", r1=30),
+        ripple(doc, ACK_X, NODE_TOP + NODE_H, 7.7, DUR, "ok", r1=56),
+    )
     _label(doc, 248, NODE_TOP - 12, "plate ✓", [(1.2, 2.4)], "ok")
     _label(doc, 518, NODE_TOP - 12, "weighed ✓", [(2.6, 3.6)], "ok")
     _label(doc, BREAK_X + 12, MID_Y - 12, "× link down", [(3.8, 5.2)], "warn")
@@ -94,6 +125,7 @@ def build(doc: Doc) -> None:
     _node(doc, "argus", [(1.2, 1.8)])
     _node(doc, "hermes", [(2.6, 3.0)])
     _node(doc, "janus", [(7.7, 8.9)])
+    _snap(doc)
     _packets(doc)
     doc.add(
         f'<rect x="40" y="{H - 37}" width="10" height="10" fill="{doc.c("blue")}"/>',
