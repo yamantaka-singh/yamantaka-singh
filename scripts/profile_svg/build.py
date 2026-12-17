@@ -15,7 +15,7 @@ from pathlib import Path
 from core import PALETTES, Doc, Fonts
 
 OUT_DIR = Path(__file__).resolve().parents[2] / "assets" / "svg"
-MODULES = ("hero", "pipeline", "cards", "upstream", "method", "sections")
+MODULES = ("hero", "pipeline", "cards", "upstream", "method")
 
 
 def specs_for(module_names: tuple[str, ...]) -> list[dict]:

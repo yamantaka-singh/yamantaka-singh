@@ -17,7 +17,7 @@
 <body>
 <script>
   const names = new URLSearchParams(location.search).get("n");
-  const list = (names || "hero,section-01,pipeline,card-unlearn|card-gitglobe,card-bas|card-argus,section-02,upstream,section-03,method,section-05,stack,footer").split(",");
+  const list = (names || "hero,pipeline,card-unlearn|card-gitglobe,card-bas|card-argus,upstream,method").split(",");
   for (const theme of ["dark", "light"]) {
     const wrap = document.createElement("div");
     wrap.className = `theme ${theme}`;

@@ -26,10 +26,9 @@ logging.getLogger("fontTools.subset").setLevel(logging.ERROR)
 FONT_DIR = Path(__file__).parent / "fonts"
 
 FONT_FILES = {
-    "display": "BigShoulders-Bold.ttf",
+    "display": "BigShoulders-Regular.ttf",
     "mono": "IBMPlexMono-Regular.ttf",
-    "monob": "IBMPlexMono-Bold.ttf",
-    "serif": "InstrumentSerif-Italic.ttf",
+    "serif": "InstrumentSerif-Regular.ttf",
 }
 
 PALETTES = {
@@ -56,6 +55,8 @@ PALETTES = {
         "ok": "#1E7A5F",
     },
 }
+
+EASE = "cubic-bezier(.2,.8,.2,1)"
 
 REDUCED_MOTION = "@media (prefers-reduced-motion: reduce){*{animation:none!important}}"
 
@@ -200,38 +201,18 @@ def polyline_motion(points: list[tuple[float, float]], stops: list[tuple[float, 
 
 
 def timed_text(doc: Doc, x: float, y: float, s: str, visible, dur: float, color: str = "accent",
-               font: str = "monob", size: float = 12, anchor: str | None = None) -> str:
+               font: str = "mono", size: float = 12, anchor: str | None = None) -> str:
     """Text that is only shown inside the given (start, end) second intervals of a looping timeline."""
     return doc.text(x, y, s, font, size, color, anchor, extra='opacity="0"').replace(
         "</text>", discrete("opacity", visible, dur) + "</text>"
     )
 
 
-def grid_pattern(doc: Doc, pid: str = "dots", step: int = 24) -> str:
-    return (
-        f'<defs><pattern id="{pid}" width="{step}" height="{step}" patternUnits="userSpaceOnUse">'
-        f'<circle cx="1" cy="1" r="1" fill="{doc.c("grid")}"/></pattern></defs>'
-        f'<rect width="{doc.w}" height="{doc.h}" fill="url(#{pid})"/>'
-    )
-
-
-def crop_marks(doc: Doc, inset: int = 18, arm: int = 14) -> str:
-    stroke = doc.c("muted")
-    marks = []
-    for x, dx in ((inset, 1), (doc.w - inset, -1)):
-        for y, dy in ((inset, 1), (doc.h - inset, -1)):
-            marks.append(
-                f'<path d="M{x} {y + dy * arm}V{y}H{x + dx * arm}" fill="none" '
-                f'stroke="{stroke}" stroke-width="1" opacity=".6"/>'
-            )
-    return "".join(marks)
-
-
 def draw_on(doc: Doc, name: str, length: float, dur: float, delay: float) -> str:
     """CSS class that draws a stroked path in. Final state is fully drawn (safe for reduced motion)."""
     doc.style(
         f".{name}{{stroke-dasharray:{length:.0f};stroke-dashoffset:0;"
-        f"animation:{name} {dur}s cubic-bezier(.7,0,.2,1) {delay}s both}}"
+        f"animation:{name} {dur}s {EASE} {delay}s both}}"
         f"@keyframes {name}{{from{{stroke-dashoffset:{length:.0f}}}}}"
     )
     return name

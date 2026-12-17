@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from core import Doc, crop_marks, discrete, grid_pattern, polyline_motion, timed_text
+from core import Doc, discrete, polyline_motion, timed_text
 
 W, H = 1200, 330
 DUR = 10.0
@@ -11,12 +11,12 @@ TOP = 112
 RETURN_Y = TOP + BOX_H + 44
 
 STAGES = (
-    ("SPEC", "plan + ADRs", "before any code"),
-    ("BUILDER", "sub-agent", "restricted tools"),
-    ("REVIEWER", "sub-agent", "reads the diff"),
-    ("SECURITY", "sub-agent", "threat review"),
-    ("GATE", "scripted", "wants evidence"),
-    ("SHIP", "a PR a person", "can review"),
+    ("Spec", "plan + ADRs", "before any code"),
+    ("Builder", "sub-agent", "restricted tools"),
+    ("Reviewer", "sub-agent", "reads the diff"),
+    ("Security", "sub-agent", "threat review"),
+    ("Gate", "scripted", "wants evidence"),
+    ("Ship", "a PR a person", "can review"),
 )
 # Seconds at which the token sits on each stage: first pass fails at the gate, second pass ships.
 FLASH = {
@@ -36,16 +36,16 @@ def _cx(i: int) -> float:
 def _stage(doc: Doc, i: int) -> None:
     name, line1, line2 = STAGES[i]
     x = X0 + i * (BOX_W + GAP)
-    color = doc.c("ok") if name == "SHIP" else doc.c("accent")
+    color = doc.c("ok") if name == "Ship" else doc.c("accent")
     doc.add(
         f'<rect x="{x}" y="{TOP}" width="{BOX_W}" height="{BOX_H}" fill="{doc.c("panel")}" '
         f'stroke="{doc.c("line")}" stroke-width="1.5">'
         + discrete("stroke", FLASH[i], DUR, color, doc.c("line"))
         + "</rect>",
-        doc.text(x + 14, TOP + 40, name, "display", 26, "text", ls=1),
-        doc.text(x + 14, TOP + 64, line1, "mono", 11, "muted"),
-        doc.text(x + 14, TOP + 80, line2, "mono", 11, "muted"),
-        doc.text(x + 14, TOP - 12, f"{i + 1:02d}", "monob", 10, "muted", ls=1),
+        doc.text(x + 16, TOP + 40, name, "display", 30, "text"),
+        doc.text(x + 16, TOP + 64, line1, "mono", 11, "muted"),
+        doc.text(x + 16, TOP + 80, line2, "mono", 11, "muted"),
+        doc.text(x + 16, TOP - 12, f"{i + 1:02d}", "mono", 10, "muted"),
     )
     if i < len(STAGES) - 1:
         doc.add(
@@ -71,14 +71,9 @@ def _token(doc: Doc) -> None:
 
 
 def build(doc: Doc) -> None:
-    doc.style(
-        "@keyframes flow{to{stroke-dashoffset:-20}}"
-        ".W{stroke-dasharray:4 6;animation:flow 1.2s linear infinite;fill:none;stroke-width:1.5}"
-    )
-    doc.add(grid_pattern(doc), crop_marks(doc))
+    doc.style(".W{stroke-dasharray:4 6;fill:none;stroke-width:1.5}")
     doc.add(
-        doc.text(40, 46, "METHOD", "monob", 11, "accent", ls=2.5),
-        doc.text(110, 46, "agentic-dev · my multi-agent setup for Claude Code", "mono", 13, "text"),
+        doc.text(40, 46, "agentic-dev · my multi-agent setup for Claude Code", "mono", 13, "text"),
         doc.text(W - 40, 46, "I write the spec, tests and review; agents write most of the code", "mono", 11,
                  "muted", "end"),
     )
@@ -96,7 +91,7 @@ def build(doc: Doc) -> None:
         timed_text(doc, _cx(5), TOP - 12, "merged ✓", [(9.0, 9.9)], DUR, "ok", anchor="middle"),
     )
     _token(doc)
-    doc.add(doc.text(40, H - 26, "Agent output is treated as wrong until it is measured.", "serif", 20, "muted"))
+    doc.add(doc.text(40, H - 26, "Agent output is treated as wrong until it is measured", "serif", 20, "muted"))
 
 
 SPEC = {

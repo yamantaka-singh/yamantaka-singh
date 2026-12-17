@@ -17,17 +17,15 @@ def _pct(t: float, dur: float) -> str:
 def _panel(doc: Doc) -> None:
     doc.add(
         f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" fill="{doc.c("panel")}" stroke="{doc.c("line")}"/>',
-        f'<rect x="0" y="0" width="4" height="{H}" fill="{doc.c("accent")}"/>',
     )
 
 
-def _frame(doc: Doc, idx: str, kind: str, title: str, subtitle: str, link: str, about: tuple[str, ...]) -> None:
+def _frame(doc: Doc, idx: str, title: str, subtitle: str, link: str, about: tuple[str, ...]) -> None:
     """Card chrome. `about` is the plain-language description the animation above illustrates."""
     doc.add(
-        doc.text(PAD, 34, idx, "monob", 11, "accent", ls=2),
-        doc.text(PAD + 30, 34, kind, "mono", 11, "muted", ls=2),
-        doc.text(W - PAD, 34, link, "mono", 11, "accent", "end"),
-        doc.text(PAD, 78, title, "display", 40, "text", ls=1),
+        doc.text(PAD, 36, idx, "mono", 11, "muted"),
+        doc.text(W - PAD, 36, link, "mono", 11, "muted", "end"),
+        doc.text(PAD, 78, title, "display", 42, "text"),
         doc.text(PAD, 101, subtitle, "mono", 12, "muted"),
         f'<path d="M{PAD} 272H{W - PAD}" stroke="{doc.c("line")}"/>',
     )
@@ -74,15 +72,15 @@ def _unlearn(doc: Doc) -> None:
         f'<circle class="UD" cx="{tx + col_w / 2}" cy="{dot_y}" r="5" fill="{doc.c("accent")}"/>',
         f'<g class="UR"><path d="M{tx - 8} {cut_y}H{tx + col_w + 8}" stroke="{doc.c("accent")}" '
         'stroke-width="2" stroke-dasharray="4 3"/>',
-        doc.text(PAD, 120, "rollback → retrain 1 shard, not the model", "monob", 11, "accent"),
+        doc.text(PAD, 120, "rollback → retrain 1 shard, not the model", "mono", 11, "accent"),
         "</g>",
         f'<g class="US"><rect x="334" y="136" width="226" height="62" fill="{doc.c("bg")}" '
         f'stroke="{doc.c("accent")}" stroke-width="2"/>',
-        doc.text(348, 160, "ERASURE CERTIFICATE", "monob", 12, "accent", ls=1.5),
+        doc.text(348, 160, "Erasure certificate", "mono", 12, "accent"),
         doc.text(348, 180, "ed25519 ✓ · merkle absence", "mono", 11, "text"),
         "</g>",
     )
-    _frame(doc, "02", "PROJECT", "UNLEARNSHIELD", "exact machine unlearning for fraud models",
+    _frame(doc, "01", "UnlearnShield", "exact machine unlearning for fraud models",
            "↗ unlearn-shield", ("Delete one person's data from a trained fraud model without retraining",
                                 "it: roll back a single shard, retrain it, sign a certificate of erasure."))
 
@@ -99,11 +97,11 @@ def _gitglobe(doc: Doc) -> None:
     acc, muted = doc.c("accent"), doc.c("muted")
     doc.add(
         f'<circle cx="74" cy="176" r="34" fill="none" stroke="{acc}" stroke-width="1.5"/>',
-        doc.text(74, 174, "LLM", "monob", 13, "text", "middle"),
+        doc.text(74, 174, "LLM", "mono", 13, "text", "middle"),
         doc.text(74, 190, "teacher", "mono", 10, "muted", "middle"),
         doc.text(74, 230, "Nemotron 550B", "mono", 10, "muted", "middle"),
         f'<rect x="156" y="156" width="112" height="40" fill="{doc.c("bg")}" stroke="{doc.c("line")}"/>',
-        doc.text(212, 174, "NumPy GBR", "monob", 12, "text", "middle"),
+        doc.text(212, 174, "NumPy GBR", "mono", 12, "text", "middle"),
         doc.text(212, 189, "student", "mono", 10, "muted", "middle"),
     )
     for i in range(3):
@@ -129,13 +127,13 @@ def _gitglobe(doc: Doc) -> None:
             f'cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{muted}"/>'
         )
     doc.add(f'<rect class="GS" x="300" y="118" width="1.5" height="132" fill="{acc}" opacity=".55"/>')
-    _frame(doc, "03", "PROJECT", "GITGLOBE", "LLM-distilled semantic map of open source",
+    _frame(doc, "02", "GitGlobe", "LLM-distilled semantic map of open source",
            "↗ live demo", ("An LLM teacher grades repositories; a student model I wrote spreads it to",
                            "all of open source with stars hidden, then lays it out as a 3-D map."))
 
 
-BAS_LOG = (("aspirate", "DONE", "ok"), ("dispense", "DONE", "ok"), ("mix", "RETRIED", "accent"),
-           ("seal", "OUT OF ORDER", "accent"))
+BAS_LOG = (("aspirate", "done", "ok"), ("dispense", "done", "ok"), ("mix", "retried", "accent"),
+           ("seal", "out of order", "accent"))
 
 
 def _bas_css(doc: Doc, dur: float) -> None:
@@ -149,7 +147,7 @@ def _bas_css(doc: Doc, dur: float) -> None:
         "@keyframes barm{from{transform:rotate(-28deg)}to{transform:rotate(14deg)}}"
         ".BA{transform-box:view-box;transform-origin:150px 192px;animation:barm 1.6s ease-in-out infinite alternate}"
         + lines
-        + "@keyframes bcur{50%{opacity:0}}.BC{animation:bcur 1s steps(1) infinite}"
+
     )
 
 
@@ -178,25 +176,23 @@ def _bas(doc: Doc) -> None:
     _bas_figure(doc)
     x0 = 236
     doc.add(
-        doc.text(x0, 128, "STEP LOG", "monob", 10, "accent", ls=2),
-        doc.text(x0 + 80, 128, "demo protocol · hash-chained", "mono", 10, "muted"),
+        doc.text(x0, 128, "Step log", "mono", 10, "text"),
+        doc.text(x0 + 64, 128, "demo protocol · hash-chained", "mono", 10, "muted"),
     )
     for i, (step, state, color) in enumerate(BAS_LOG):
         y = 154 + i * 22
         doc.add(
             f'<g class="BL{i}">',
-            doc.text(x0, y, f"{i + 1:02d}", "monob", 11, "muted"),
+            doc.text(x0, y, f"{i + 1:02d}", "mono", 11, "muted"),
             doc.text(x0 + 26, y, step, "mono", 12, "text"),
-            doc.text(x0 + 116, y, state, "monob", 11, color),
+            doc.text(x0 + 116, y, state, "mono", 11, color),
             doc.text(W - PAD, y, short_hash(f"{i}{step}{state}"), "mono", 10, "muted", "end"),
             "</g>",
         )
     doc.add(
-        doc.text(x0, 154 + 4 * 22, "05", "monob", 11, "muted"),
-        f'<rect class="BC" x="{x0 + 26}" y="{154 + 4 * 22 - 10}" width="7" height="12" fill="{doc.c("accent")}"/>',
         doc.text(x0, 252, "payload guard: no frame or raw landmark leaves", "mono", 10, "ok"),
     )
-    _frame(doc, "04", "PROJECT", "BAS", "procedure tracking for crewed space stations",
+    _frame(doc, "03", "BAS", "procedure tracking for crewed space stations",
            "ISRO SIH26174 · private", ("Watches an astronaut run a lab protocol and writes a signed step log,",
                                        "never video. Skipped, retried or out-of-order steps get flagged."))
 
@@ -209,8 +205,8 @@ def _argus(doc: Doc) -> None:
     cell, gap, cols = 18, 5, 19
     vars_ = f'--p:{doc.c("bg")};--a:{doc.c("accent")};--o:{doc.c("ok")}'
     doc.add(
-        doc.text(PAD, 128, "PYTHON → RUST", "monob", 10, "accent", ls=2),
-        doc.text(PAD + 112, 128, "/recognize diffed at every stage", "mono", 10, "muted"),
+        doc.text(PAD, 128, "Python vs Rust", "mono", 10, "text"),
+        doc.text(PAD + 100, 128, "/recognize compared at every stage", "mono", 10, "muted"),
     )
     for i in range(57):
         r, c = divmod(i, cols)
@@ -225,7 +221,7 @@ def _argus(doc: Doc) -> None:
         doc.text(PAD, 232, "one cell = one golden image, recorded from the python service", "mono", 10, "muted"),
         doc.text(PAD, 250, "PR #41 in review · ships with a ~90 min reviewer guide", "mono", 10, "muted"),
     )
-    _frame(doc, "05", "PORT", "ARGUS → RUST", "plate-reader pipeline, one binary for the Pi",
+    _frame(doc, "04", "Argus → Rust", "plate-reader pipeline, one binary for the Pi",
            "↗ gluvok/argus#41", ("The number-plate reader rewritten in Rust and checked image by image",
                                  "against the Python service it replaces, so the Pi runs one binary."))
 

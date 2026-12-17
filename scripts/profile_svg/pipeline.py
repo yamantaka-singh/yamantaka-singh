@@ -2,17 +2,17 @@
 
 from __future__ import annotations
 
-from core import Doc, crop_marks, discrete, grid_pattern, polyline_motion, timed_text
+from core import Doc, discrete, polyline_motion, timed_text
 
 W, H = 1200, 410
 DUR = 9.0
 MID_Y = 170
 
 NODES = {
-    "cam": (40, 130, "CAM ×N", ("concurrent", "streams")),
-    "argus": (230, 210, "ARGUS", ("YOLO26n on OpenVINO", "4-tier plate OCR")),
-    "hermes": (500, 210, "HERMES", ("Raspberry Pi 5 · 3.14t", "UART scale · Wi-Fi fallback")),
-    "janus": (960, 200, "JANUS", ("multi-tenant cloud", "RLS · rate-limited ingest")),
+    "cam": (40, 130, "Cameras", ("concurrent", "streams")),
+    "argus": (230, 210, "Argus", ("YOLO26n on OpenVINO", "4-tier plate OCR")),
+    "hermes": (500, 210, "Hermes", ("Raspberry Pi 5 · 3.14t", "UART scale · Wi-Fi fallback")),
+    "janus": (960, 200, "Janus", ("multi-tenant cloud", "RLS · rate-limited ingest")),
 }
 NODE_TOP, NODE_H = 118, 104
 OUTBOX = (740, 290, 190, 62)
@@ -27,17 +27,14 @@ def _node(doc: Doc, key: str, flash: list[tuple[float, float]]) -> None:
         f'stroke="{doc.c("line")}" stroke-width="1.5">'
         + discrete("stroke", flash, DUR, doc.c("accent"), doc.c("line"))
         + "</rect>",
-        doc.text(x + 16, NODE_TOP + 36, title, "display", 28, "text", ls=1),
+        doc.text(x + 16, NODE_TOP + 36, title, "display", 30, "text"),
         doc.text(x + 16, NODE_TOP + 62, lines[0], "mono", 11, "muted"),
         doc.text(x + 16, NODE_TOP + 80, lines[1], "mono", 11, "muted"),
     )
 
 
 def _wires(doc: Doc) -> None:
-    doc.style(
-        "@keyframes flow{to{stroke-dashoffset:-20}}"
-        ".W{stroke-dasharray:4 6;animation:flow 1.2s linear infinite;fill:none;stroke-width:1.5}"
-    )
+    doc.style(".W{stroke-dasharray:4 6;fill:none;stroke-width:1.5}")
     stroke = doc.c("line")
     ox, oy, ow, oh = OUTBOX
     paths = (
@@ -51,7 +48,7 @@ def _wires(doc: Doc) -> None:
     doc.add(
         f'<rect x="{ox}" y="{oy}" width="{ow}" height="{oh}" fill="{doc.c("panel")}" stroke="{doc.c("line")}" '
         'stroke-width="1.5" stroke-dasharray="3 3"/>',
-        doc.text(ox + 14, oy + 25, "OUTBOX · SQLite", "monob", 12, "text", ls=1),
+        doc.text(ox + 16, oy + 25, "Outbox · SQLite", "mono", 12, "text"),
         doc.text(ox + 14, oy + 45, "UUIDv7 idempotency key", "mono", 11, "muted"),
     )
 
@@ -65,7 +62,7 @@ def _packet(doc: Doc, points, stops, visible, color="accent") -> None:
     )
 
 
-def _label(doc: Doc, x: float, y: float, s: str, visible, color="accent", font="monob") -> None:
+def _label(doc: Doc, x: float, y: float, s: str, visible, color="accent", font="mono") -> None:
     doc.add(timed_text(doc, x, y, s, visible, DUR, color, font))
 
 
@@ -83,10 +80,8 @@ def _packets(doc: Doc) -> None:
 
 
 def build(doc: Doc) -> None:
-    doc.add(grid_pattern(doc), crop_marks(doc))
     doc.add(
-        doc.text(40, 50, "SYSTEM", "monob", 11, "accent", ls=2.5),
-        doc.text(110, 50, "gluvok · edge-to-cloud weighbridge automation", "mono", 13, "text", ls=0.5),
+        doc.text(40, 50, "Gluvok · edge-to-cloud weighbridge automation", "mono", 13, "text"),
         doc.text(W - 40, 50, "argus · hermes · janus · iris", "mono", 11, "muted", "end"),
         f'<path d="M40 66H{W - 40}" stroke="{doc.c("line")}"/>',
     )
