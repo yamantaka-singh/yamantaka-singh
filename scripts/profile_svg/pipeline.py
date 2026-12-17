@@ -51,7 +51,7 @@ def _wires(doc: Doc) -> None:
     doc.add(
         ink_rect(doc, ox, oy, ow, oh, 1.6, rx=12),
         lift(doc, 2.0),
-        doc.text(ox + 16, oy + 50, "Outbox · SQLite", "display", 15, "text"),
+        doc.text(ox + 16, oy + 50, "Outbox · SQLite", "body", 15, "text"),
         doc.text(ox + 16, oy + 68, "UUIDv7 idempotency key", "mono", 11, "muted"),
         "</g>",
     )
@@ -85,7 +85,7 @@ def _packets(doc: Doc) -> None:
 
 def build(doc: Doc) -> None:
     doc.add(
-        doc.text(40, 50, "Gluvok · edge-to-cloud weighbridge automation", "display", 16, "text"),
+        doc.text(40, 50, "Gluvok · edge-to-cloud weighbridge automation", "body", 16, "text"),
         doc.text(W - 40, 50, "argus · hermes · janus · iris", "mono", 11, "muted", "end"),
         f'<path d="M40 66H{W - 40}" stroke="{doc.c("line")}"/>',
     )

@@ -58,7 +58,7 @@ def _lane(doc: Doc, row: int, label: str, stats: str, prs) -> None:
 def build(doc: Doc) -> None:
     _css(doc)
     doc.add(
-        doc.text(40, 46, "Pull requests in projects I don't own", "display", 16, "text"),
+        doc.text(40, 46, "Pull requests in projects I don't own", "body", 16, "text"),
         f'<circle cx="{W - 190}" cy="42" r="6" fill="{doc.c("accent")}"/>',
         doc.text(W - 178, 46, "merged", "mono", 11, "muted"),
         f'<circle cx="{W - 100}" cy="42" r="6" fill="{doc.c("bg")}" stroke="{doc.c("text")}" stroke-width="2"/>',

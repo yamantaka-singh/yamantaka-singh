@@ -28,9 +28,9 @@ def _frame(doc: Doc, idx: str, title: str, subtitle: str, link: str, about: tupl
         f'<path d="M{PAD} 272H{W - PAD}" stroke="{doc.c("line")}"/>',
     )
     for i, line in enumerate(about):
-        if doc.width(line, "serif", 14.5) > W - 2 * PAD:
+        if doc.width(line, "body", 14.5) > W - 2 * PAD:
             raise ValueError(f"card description line too wide: {line!r}")
-        doc.add(doc.text(PAD, 299 + i * 22, line, "serif", 14.5, "text"))
+        doc.add(doc.text(PAD, 299 + i * 22, line, "body", 14.5, "text"))
 
 
 def _unlearn(doc: Doc) -> None:

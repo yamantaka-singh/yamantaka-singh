@@ -26,9 +26,9 @@ logging.getLogger("fontTools.subset").setLevel(logging.ERROR)
 FONT_DIR = Path(__file__).parent / "fonts"
 
 FONT_FILES = {
-    "display": "Outfit-Regular.ttf",  # geometric sans standing in for Poppins
-    "mono": "IBMPlexMono-Regular.ttf",
-    "serif": "Lora-Regular.ttf",
+    "display": "Gloock-Regular.ttf",  # high-contrast display serif, 20px and up only
+    "body": "BricolageGrotesque-Regular.ttf",  # ink-trap grotesque for labels and body text
+    "mono": "IBMPlexMono-Regular.ttf",  # technical labels only
 }
 
 # Anthropic brand palette: cream / dark, clay primary accent, blue and green secondary accents.

@@ -75,7 +75,7 @@ def _token(doc: Doc) -> None:
 def build(doc: Doc) -> None:
     doc.style(".W{stroke-dasharray:4 6;fill:none;stroke-width:1.5}")
     doc.add(
-        doc.text(40, 46, "agentic-dev · my multi-agent setup for Claude Code", "display", 16, "text"),
+        doc.text(40, 46, "agentic-dev · my multi-agent setup for Claude Code", "body", 16, "text"),
         doc.text(W - 40, 46, "I write the spec, tests and review; agents write most of the code", "mono", 11,
                  "muted", "end"),
     )
@@ -93,7 +93,7 @@ def build(doc: Doc) -> None:
         timed_text(doc, _cx(5), TOP - 12, "merged ✓", [(9.0, 9.9)], DUR, "ok", anchor="middle"),
     )
     _token(doc)
-    doc.add(doc.text(40, H - 26, "Agent output is treated as wrong until it is measured", "serif", 17, "muted"))
+    doc.add(doc.text(40, H - 26, "Agent output is treated as wrong until it is measured", "body", 17, "muted"))
 
 
 SPEC = {

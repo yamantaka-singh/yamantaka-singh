@@ -45,7 +45,7 @@ def _name(doc: Doc) -> None:
         parts.append("</g>")
         doc.add("".join(parts))
         end_x = x
-    if doc.width(TAGLINE, "serif", 24) > LOG_X - 48 - X:
+    if doc.width(TAGLINE, "body", 24) > LOG_X - 48 - X:
         raise ValueError("tagline runs into the log column")
     y = baselines[1] + 22
     stroke = f"M{X + 2} {y + 4}C{X + 90} {y - 4} {end_x * 0.6:.0f} {y + 6} {end_x:.0f} {y - 2}"
@@ -53,7 +53,7 @@ def _name(doc: Doc) -> None:
         ink_path(doc, stroke, 1.0, stroke="accent", sw=5, dur=0.9, tip=True, opacity=1,
                  extra='stroke-linecap="round"'),
         lift(doc, 1.4),
-        doc.text(X, baselines[1] + 76, TAGLINE, "serif", 24, "text"),
+        doc.text(X, baselines[1] + 76, TAGLINE, "body", 24, "text"),
         "</g>",
     )
 
@@ -62,27 +62,27 @@ def _log(doc: Doc) -> None:
     spine_x = LOG_X - 22
     spine_len = (len(LOG) - 1) * (ROW_H + ROW_GAP)
     doc.add(
-        lift(doc, 1.0), doc.text(LOG_X, 80, "Recent log", "display", 15, "muted"), "</g>",
+        lift(doc, 1.0), doc.text(LOG_X, 80, "Recent log", "body", 15, "muted"), "</g>",
         ink_path(doc, f"M{spine_x} {LOG_TOP + ROW_H / 2}v{spine_len}", 1.1, dur=1.6, tip=True),
     )
     for i, (tag, detail) in enumerate(LOG):
         top = LOG_TOP + i * (ROW_H + ROW_GAP)
         delay = 1.2 + i * 0.22
-        if doc.width(detail, "serif", 13) > LOG_W - 32:
+        if doc.width(detail, "body", 13) > LOG_W - 32:
             raise ValueError(f"log line too wide: {detail!r}")
         doc.add(
             ink_rect(doc, LOG_X, top, LOG_W, ROW_H, delay, dur=0.7),
             lift(doc, delay + 0.4),
             f'<circle cx="{spine_x}" cy="{top + ROW_H / 2}" r="4" fill="{doc.c("accent")}"/>',
-            doc.text(LOG_X + 16, top + 22, tag, "display", 15, "text"),
+            doc.text(LOG_X + 16, top + 22, tag, "body", 15, "text"),
             doc.text(LOG_X + LOG_W - 16, top + 21, short_hash(tag + detail), "mono", 10, "muted", "end"),
-            doc.text(LOG_X + 16, top + 41, detail, "serif", 13, "muted"),
+            doc.text(LOG_X + 16, top + 41, detail, "body", 13, "muted"),
             "</g>",
         )
 
 
 def build(doc: Doc) -> None:
-    doc.add(lift(doc, 0), doc.text(X, 72, KICKER, "display", 15, "muted"), "</g>")
+    doc.add(lift(doc, 0), doc.text(X, 72, KICKER, "body", 15, "muted"), "</g>")
     _name(doc)
     _log(doc)
 
