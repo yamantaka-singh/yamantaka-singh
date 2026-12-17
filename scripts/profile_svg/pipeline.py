@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from core import Doc, discrete, polyline_motion, timed_text
 
-W, H = 1200, 410
+W, H = 1200, 450
 DUR = 9.0
 MID_Y = 170
 
@@ -15,7 +15,8 @@ NODES = {
     "janus": (960, 200, "Janus", ("multi-tenant cloud", "RLS · rate-limited ingest")),
 }
 NODE_TOP, NODE_H = 118, 104
-OUTBOX = (740, 290, 190, 62)
+OUTBOX = (740, 288, 240, 80)
+LANE = 20  # packets wait on a lane at the top of the outbox, clear of its labels
 BREAK_X = 835
 ACK_X = 1060
 
@@ -42,14 +43,14 @@ def _wires(doc: Doc) -> None:
         f"M440 {MID_Y}H500",
         f"M710 {MID_Y}H960",
         f"M{BREAK_X} {MID_Y}V{oy}",
-        f"M{ox + ow} {oy + oh / 2}H{ACK_X}V{NODE_TOP + NODE_H}",
+        f"M{ox + ow} {oy + LANE}H{ACK_X}V{NODE_TOP + NODE_H}",
     )
     doc.add(*(f'<path class="W" d="{d}" stroke="{stroke}"/>' for d in paths))
     doc.add(
         f'<rect x="{ox}" y="{oy}" width="{ow}" height="{oh}" fill="{doc.c("panel")}" stroke="{doc.c("line")}" '
         'stroke-width="1.5" stroke-dasharray="3 3"/>',
-        doc.text(ox + 16, oy + 25, "Outbox · SQLite", "mono", 12, "text"),
-        doc.text(ox + 14, oy + 45, "UUIDv7 idempotency key", "mono", 11, "muted"),
+        doc.text(ox + 16, oy + 50, "Outbox · SQLite", "mono", 12, "text"),
+        doc.text(ox + 16, oy + 68, "UUIDv7 idempotency key", "mono", 11, "muted"),
     )
 
 
@@ -67,15 +68,15 @@ def _label(doc: Doc, x: float, y: float, s: str, visible, color="accent", font="
 
 
 def _packets(doc: Doc) -> None:
-    ox, oy, ow, oh = OUTBOX
+    ox, oy, _, oh = OUTBOX
     _packet(doc, [(170, MID_Y), (230, MID_Y)], [(0, 0), (0.2, 0), (1.2, 1), (DUR, 1)], [(0.2, 1.3)])
     _packet(doc, [(440, MID_Y), (500, MID_Y)], [(0, 0), (1.8, 0), (2.6, 1), (DUR, 1)], [(1.8, 2.7)])
-    route = [(712, MID_Y), (BREAK_X, MID_Y), (BREAK_X, oy + oh / 2), (ACK_X, oy + oh / 2), (ACK_X, NODE_TOP + NODE_H)]
+    route = [(712, MID_Y), (BREAK_X, MID_Y), (BREAK_X, oy + LANE), (ACK_X, oy + LANE), (ACK_X, NODE_TOP + NODE_H)]
     _packet(doc, route, [(0, 0), (3.0, 0), (3.8, 1), (4.4, 2), (6.6, 2), (7.3, 3), (7.7, 4), (DUR, 4)], [(3.0, 7.8)])
     _label(doc, 248, NODE_TOP - 12, "plate ✓", [(1.2, 2.4)], "ok")
     _label(doc, 518, NODE_TOP - 12, "weighed ✓", [(2.6, 3.6)], "ok")
     _label(doc, BREAK_X + 12, MID_Y - 12, "× link down", [(3.8, 5.2)])
-    _label(doc, ox + ow + 14, oy + 24, "↻ retry every 30 s", [(4.4, 5.0), (5.4, 6.0), (6.2, 6.6)], "accent", "mono")
+    _label(doc, ox, oy + oh + 22, "↻ retry every 30 s", [(4.4, 5.0), (5.4, 6.0), (6.2, 6.6)], "accent", "mono")
     _label(doc, 960, NODE_TOP - 12, "200 OK ✓ deduped on key", [(7.7, 8.9)], "ok")
 
 

@@ -83,7 +83,7 @@ Second-year CS (AI & ML) student at Chandigarh University. At [Gluvok](https://g
 
 ## Stack
 
-| | |
+| Area | Tools |
 | :-- | :-- |
 | Languages | Python, TypeScript, JavaScript, C++, C, SQL, Bash, GLSL |
 | AI and ML | PyTorch, XGBoost, scikit-learn, NumPy, computer vision, OCR, MediaPipe, distillation |
@@ -98,6 +98,12 @@ Second-year CS (AI & ML) student at Chandigarh University. At [Gluvok](https://g
   <source media="(prefers-color-scheme: dark)" srcset="profile-3d-contrib/profile-night-view.svg">
   <source media="(prefers-color-scheme: light)" srcset="profile-3d-contrib/profile-gitblock.svg">
   <img alt="3D contribution graph, updated nightly" src="profile-3d-contrib/profile-night-view.svg" width="100%">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/yamantaka-singh/yamantaka-singh/output/github-snake-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/yamantaka-singh/yamantaka-singh/output/github-snake.svg">
+  <img alt="Contribution grid eaten by a snake" src="https://raw.githubusercontent.com/yamantaka-singh/yamantaka-singh/output/github-snake.svg" width="100%">
 </picture>
 
 <sub>B.E. (Hons.) Computer Science (AI & ML), Chandigarh University, 2025–2029</sub>
