@@ -294,44 +294,44 @@ def lift(doc: Doc, delay: float) -> str:
     return f'<g class="LIFT" style="--w:{delay:.2f}s">'
 
 
-SCRAMBLE_CSS = (
-    "@keyframes blip{0%,99%{opacity:1}100%{opacity:0}}"
-    ".SF{opacity:0;animation:blip var(--s) steps(1) var(--w) forwards}"
-    "@keyframes land{from{opacity:0;transform:translateY(-4px)}}"
-    f".SL{{animation:land .22s {EASE} var(--w) both}}"
-)
 HEX = "0123456789abcdef"
 
 
-def _scramble_css(doc: Doc) -> None:
-    if SCRAMBLE_CSS not in doc.css:
-        doc.style(SCRAMBLE_CSS)
+def _with(text_el: str, child: str) -> str:
+    return text_el.replace("</text>", child + "</text>")
+
+
+def _flash(doc: Doc, x: float, y: float, s: str, font: str, size: float, at: float, step: float,
+           anchor: str | None) -> str:
+    """A noise frame: hidden by default, shown only for `step` seconds. SMIL <set> reverts on its own, so a
+    frame can never get stuck on screen, and if animation does not run at all it simply never appears."""
+    el = doc.text(x, y, s, font, size, "muted", anchor, extra='opacity="0"')
+    return _with(el, f'<set attributeName="opacity" to="1" begin="{at:.3f}s" dur="{step:.3f}s"/>')
+
+
+def _settle(doc: Doc, x: float, y: float, s: str, font: str, size: float, fill: str, at: float,
+            anchor: str | None) -> str:
+    """The real value: visible by default, hidden only until `at`."""
+    el = doc.text(x, y, s, font, size, fill, anchor)
+    return _with(el, f'<set attributeName="opacity" to="0" begin="0s" dur="{at:.3f}s"/>')
 
 
 def scramble_glyph(doc: Doc, x: float, y: float, ch: str, font: str, size: float, fill: str, start: float,
                    rng, *, frames: int = 6, step: float = 0.05) -> str:
     """One character that flickers through hex digits, then settles on `ch` (the hash-resolve motif)."""
-    _scramble_css(doc)
-    parts = []
-    for f in range(frames):
-        style = f"--w:{start + f * step:.3f}s;--s:{step:.3f}s"
-        parts.append(doc.text(x, y, rng.choice(HEX), font, size, "muted", cls="SF", style=style))
-    style = f"--w:{start + frames * step:.3f}s"
-    parts.append(doc.text(x, y, ch, font, size, fill, cls="SL", style=style))
+    parts = [_flash(doc, x, y, rng.choice(HEX), font, size, start + f * step, step, None) for f in range(frames)]
+    parts.append(_settle(doc, x, y, ch, font, size, fill, start + frames * step, None))
     return "".join(parts)
 
 
 def scramble_string(doc: Doc, x: float, y: float, s: str, font: str, size: float, fill: str, start: float,
                     rng, *, frames: int = 8, step: float = 0.06, anchor: str | None = None) -> str:
     """A whole string that cycles through random hex of the same shape before showing the real value."""
-    _scramble_css(doc)
     parts = []
     for f in range(frames):
         noise = "".join(rng.choice(HEX) if c.isalnum() else c for c in s)
-        style = f"--w:{start + f * step:.3f}s;--s:{step:.3f}s"
-        parts.append(doc.text(x, y, noise, font, size, "muted", anchor, cls="SF", style=style))
-    style = f"--w:{start + frames * step:.3f}s"
-    parts.append(doc.text(x, y, s, font, size, fill, anchor, cls="SL", style=style))
+        parts.append(_flash(doc, x, y, noise, font, size, start + f * step, step, anchor))
+    parts.append(_settle(doc, x, y, s, font, size, fill, start + frames * step, anchor))
     return "".join(parts)
 
 

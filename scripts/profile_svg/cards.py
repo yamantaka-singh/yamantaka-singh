@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-import random
-
-from core import Doc, ink_rect, lift, short_hash
+from core import Doc, ink_rect, lift
+from viz_capture import bas_viz
+from viz_globe import gitglobe_viz
 
 W, H = 590, 340
 PAD = 24
@@ -87,112 +87,14 @@ def _unlearn(doc: Doc) -> None:
 
 
 def _gitglobe(doc: Doc) -> None:
-    doc.style(
-        "@keyframes gwave{0%{fill:var(--m)}8%{fill:var(--a)}30%,100%{fill:var(--m)}}"
-        ".GD{animation:gwave 3s linear infinite}"
-        "@keyframes gscan{from{transform:translateX(0)}to{transform:translateX(266px)}}"
-        ".GS{animation:gscan 3s linear infinite}"
-        "@keyframes gfly{from{transform:translateX(0);opacity:0}20%{opacity:1}to{transform:translateX(46px);opacity:0}}"
-        ".GF{animation:gfly 1.2s linear infinite}"
-    )
-    acc, muted = doc.c("accent"), doc.c("muted")
-    doc.add(
-        f'<circle cx="74" cy="176" r="34" fill="none" stroke="{acc}" stroke-width="1.5"/>',
-        doc.text(74, 174, "LLM", "mono", 13, "text", "middle"),
-        doc.text(74, 190, "teacher", "mono", 10, "muted", "middle"),
-        doc.text(74, 230, "Nemotron 550B", "mono", 10, "muted", "middle"),
-        f'<rect x="156" y="156" width="112" height="40" fill="{doc.c("bg")}" stroke="{doc.c("line")}"/>',
-        doc.text(212, 174, "NumPy GBR", "mono", 12, "text", "middle"),
-        doc.text(212, 189, "student", "mono", 10, "muted", "middle"),
-    )
-    for i in range(3):
-        doc.add(f'<circle class="GF" style="animation-delay:{i * 0.4:.1f}s" cx="110" cy="176" r="2.5" fill="{acc}"/>')
-    strike_w = doc.width("stars · forks", "mono", 11)
-    doc.add(
-        f'<path d="M161 210l1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="{acc}"/>',
-        doc.text(170, 222, "stars · forks", "mono", 11, "muted"),
-        f'<path d="M168 218H{172 + strike_w:.0f}" stroke="{acc}" stroke-width="1.5"/>',
-        doc.text(156, 240, "hidden from teacher + student", "mono", 10, "accent"),
-        f'<path d="M270 176H296" stroke="{doc.c("line")}" stroke-dasharray="3 3"/>',
-    )
-    rng = random.Random(95384)
-    dots = []
-    while len(dots) < 170:
-        x, y = rng.uniform(-1, 1), rng.uniform(-1, 1)
-        if x * x + y * y <= 1:
-            dots.append((433 + x * 128, 184 + y * 62, rng.choice((1.3, 1.6, 2.1))))
-    for x, y, r in dots:
-        delay = (x - 300) / 266 * 3
-        doc.add(
-            f'<circle class="GD" style="--m:{muted};--a:{acc};animation-delay:{delay:.2f}s" '
-            f'cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{muted}"/>'
-        )
-    doc.add(f'<rect class="GS" x="300" y="118" width="1.5" height="132" fill="{acc}" opacity=".55"/>')
+    gitglobe_viz(doc)
     _frame(doc, "02", "GitGlobe", "LLM-distilled semantic map of open source",
            "↗ live demo", ("An LLM teacher grades repositories; a student model I wrote spreads it to",
                            "all of open source with stars hidden, then lays it out as a 3-D map."))
 
 
-BAS_LOG = (("aspirate", "done", "ok"), ("dispense", "done", "ok"), ("mix", "retried", "warn"),
-           ("seal", "out of order", "warn"))
-
-
-def _bas_css(doc: Doc, dur: float) -> None:
-    lines = "".join(
-        f"@keyframes bl{i}{{0%,{_pct(0.6 + i * 1.1, dur)}{{opacity:0;transform:translateX(10px)}}"
-        f"{_pct(0.9 + i * 1.1, dur)},{_pct(7.4, dur)}{{opacity:1;transform:none}}{_pct(7.7, dur)},100%{{opacity:0}}}}"
-        f".BL{i}{{animation:bl{i} {dur}s infinite}}"
-        for i in range(len(BAS_LOG))
-    )
-    doc.style(
-        "@keyframes barm{from{transform:rotate(-28deg)}to{transform:rotate(14deg)}}"
-        ".BA{transform-box:view-box;transform-origin:150px 192px;animation:barm 1.6s ease-in-out infinite alternate}"
-        + lines
-
-    )
-
-
-def _bas_figure(doc: Doc) -> None:
-    acc, ink, muted = doc.c("accent"), doc.c("text"), doc.c("muted")
-    bones = ((110, 151, 88, 166), (110, 151, 132, 166), (88, 166, 80, 196), (80, 196, 86, 224),
-             (132, 166, 150, 192), (88, 166, 96, 226), (132, 166, 124, 226), (96, 226, 124, 226))
-    joints = ((88, 166), (132, 166), (80, 196), (86, 224), (150, 192), (96, 226), (124, 226))
-    hand = ((178, 204, 3), (185, 200, 2), (186, 207, 2))
-    doc.add(
-        f'<circle cx="110" cy="138" r="11" fill="none" stroke="{ink}" stroke-width="1.5"/>',
-        *(f'<path d="M{a} {b}L{c} {d}" stroke="{ink}" stroke-width="1.5"/>' for a, b, c, d in bones),
-        *(f'<circle cx="{x}" cy="{y}" r="3" fill="{acc}"/>' for x, y in joints),
-        f'<g class="BA"><path d="M150 192L178 204" stroke="{ink}" stroke-width="1.5"/>',
-        *(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{acc}"/>' for x, y, r in hand),
-        "</g>",
-        f'<path d="M40 244H210" stroke="{muted}" stroke-width="1.5"/>',
-        f'<rect x="182" y="226" width="12" height="18" fill="none" stroke="{muted}"/>',
-        f'<path d="M58 122h-8v8M170 122h8v8M58 252h-8v-8M170 252h8v-8" fill="none" stroke="{muted}"/>',
-        doc.text(50, 116, "pose 33 · hands 21", "mono", 9, "muted"),
-    )
-
-
 def _bas(doc: Doc) -> None:
-    _bas_css(doc, 8.0)
-    _bas_figure(doc)
-    x0 = 236
-    doc.add(
-        doc.text(x0, 128, "Step log", "mono", 10, "text"),
-        doc.text(x0 + 64, 128, "demo protocol · hash-chained", "mono", 10, "muted"),
-    )
-    for i, (step, state, color) in enumerate(BAS_LOG):
-        y = 154 + i * 22
-        doc.add(
-            f'<g class="BL{i}">',
-            doc.text(x0, y, f"{i + 1:02d}", "mono", 11, "muted"),
-            doc.text(x0 + 26, y, step, "mono", 12, "text"),
-            doc.text(x0 + 116, y, state, "mono", 11, color),
-            doc.text(W - PAD, y, short_hash(f"{i}{step}{state}"), "mono", 10, "muted", "end"),
-            "</g>",
-        )
-    doc.add(
-        doc.text(x0, 252, "payload guard: no frame or raw landmark leaves", "mono", 10, "ok"),
-    )
+    bas_viz(doc)
     _frame(doc, "03", "BAS", "procedure tracking for crewed space stations",
            "ISRO SIH26174 · private", ("Watches an astronaut run a lab protocol and writes a signed step log,",
                                        "never video. Skipped, retried or out-of-order steps get flagged."))
