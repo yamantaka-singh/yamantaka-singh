@@ -42,9 +42,9 @@ def _stage(doc: Doc, i: int) -> None:
         ink_rect(doc, x, TOP, BOX_W, BOX_H, delay, rx=12,
                  inner=discrete("stroke", FLASH[i], DUR, color, doc.c("line"))),
         lift(doc, delay + 0.5),
-        doc.text(x + 16, TOP + 40, name, "display", 22, "text"),
-        doc.text(x + 16, TOP + 64, line1, "mono", 11, "muted"),
-        doc.text(x + 16, TOP + 80, line2, "mono", 11, "muted"),
+        doc.text(x + 16, TOP + 56, name, "display", 22, "text"),
+        doc.text(x + 16, TOP + 73, line1, "mono", 11, "muted"),
+        doc.text(x + 16, TOP + 87, line2, "mono", 11, "muted"),
         doc.text(x + 16, TOP - 12, f"{i + 1:02d}", "mono", 10, "muted"),
         "</g>",
     )
@@ -72,6 +72,28 @@ def _shake(doc: Doc, x: float) -> str:
     )
 
 
+def _show(intervals) -> str:
+    return discrete("opacity", intervals, DUR)
+
+
+def _diff_page(doc: Doc) -> str:
+    """The token is a diff: the builder writes lines, security adds a lock, the second pass attaches tests."""
+    blue, ok, acc = doc.c("blue"), doc.c("ok"), doc.c("accent")
+    lines = ((-5, 10, 1.0), (-1, 8, 1.25), (3, 6, 1.45))  # y, length, second it is written
+    page = (
+        f'<rect x="-9" y="-10" width="18" height="20" rx="3" fill="{doc.c("panel")}" stroke="{blue}" '
+        f'stroke-width="1.5">{discrete("stroke", [(9.0, DUR)], DUR, ok, blue)}</rect>'
+    )
+    parts = [
+        page,
+        *(f'<path d="M-6 {y}h{length}" stroke="{blue}" stroke-width="1.5" opacity="0">{_show([(t, DUR)])}</path>'
+          for y, length, t in lines),
+        f'<circle cx="8" cy="-9" r="3.5" fill="{acc}" opacity="0">{_show([(2.6, DUR)])}</circle>',
+        f'<path d="M0 6l2 2 4-5" fill="none" stroke="{ok}" stroke-width="1.6" opacity="0">{_show([(5.7, DUR)])}</path>',
+    ]
+    return "".join(parts)
+
+
 def _token(doc: Doc) -> None:
     y = TOP + 20
     route = [(_cx(0), y), (_cx(1), y), (_cx(2), y), (_cx(3), y), (_cx(4), y),
@@ -81,11 +103,36 @@ def _token(doc: Doc) -> None:
              (4.5, 5), (4.9, 6), (5.2, 7), (6.0, 7), (6.2, 8), (6.8, 8), (7.0, 9), (7.6, 9), (7.8, 10), (8.6, 10),
              (9.0, 11), (DUR, 11)]
     doc.add(
-        f'<rect x="-7" y="-7" width="14" height="14" rx="3" fill="{doc.c("blue")}" opacity="0">'
-        + polyline_motion(route, stops, DUR)
-        + discrete("fill", [(9.0, DUR)], DUR, doc.c("ok"), doc.c("blue"))
-        + discrete("opacity", [(0.0, DUR)], DUR)
-        + "</rect>"
+        '<g opacity="0">' + polyline_motion(route, stops, DUR) + _show([(0.0, DUR)]) + _diff_page(doc) + "</g>"
+    )
+
+
+def _bubble(doc: Doc, text: str, color: str, visible) -> str:
+    x = X0 + 2 * (BOX_W + GAP) + BOX_W - 44
+    return (
+        f'<g opacity="0">{_show(visible)}<rect x="{x}" y="{TOP - 14}" width="44" height="18" rx="9" '
+        f'fill="{doc.c("bg")}" stroke="{doc.c(color)}"/>'
+        f'<path d="M{x + 10} {TOP + 4}l-2 6 7-6" fill="{doc.c("bg")}" stroke="{doc.c(color)}"/>'
+        + doc.text(x + 22, TOP - 1, text, "mono", 10, color, "middle") + "</g>"
+    )
+
+
+def _checklist(doc: Doc) -> None:
+    """Evidence the gate asks for: empty on the first pass, ticked item by item on the second."""
+    x = X0 + 4 * (BOX_W + GAP) + 96
+    items = ("tests", "parity", "review")
+    for k, item in enumerate(items):
+        y = TOP + 26 + k * 16
+        box = f'<rect x="{x}" y="{y - 8}" width="9" height="9" rx="2" fill="none" stroke="{doc.c("muted")}"/>'
+        tick = (f'<path d="M{x + 1.5} {y - 3.5}l2.5 2.5 4-5" fill="none" stroke="{doc.c("ok")}" stroke-width="1.6" '
+                f'opacity="0">{_show([(7.9 + k * 0.2, 8.6)])}</path>')
+        doc.add(
+            f'<g opacity="0">{_show([(3.3, 4.4), (7.8, 8.6)])}{box}{tick}'
+            + doc.text(x + 14, y, item, "mono", 9, "muted") + "</g>"
+        )
+    doc.add(
+        f'<g opacity="0">{_show([(3.7, 4.4)])}'
+        + doc.text(x + 4, TOP + 26 + 3 * 16, "×", "mono", 12, "warn", "middle") + "</g>"
     )
 
 
@@ -109,6 +156,8 @@ def build(doc: Doc) -> None:
                    anchor="middle"),
         timed_text(doc, _cx(5), TOP - 12, "merged ✓", [(9.0, 9.9)], DUR, "ok", anchor="middle"),
     )
+    _checklist(doc)
+    doc.add(_bubble(doc, "nit", "warn", [(1.7, 2.5)]), _bubble(doc, "lgtm", "ok", [(6.2, 7.0)]))
     _token(doc)
     doc.add(doc.text(40, H - 26, "Agent output is treated as wrong until it is measured", "body", 17, "muted"))
 

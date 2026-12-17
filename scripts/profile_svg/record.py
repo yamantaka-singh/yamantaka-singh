@@ -50,6 +50,7 @@ def _serve() -> http.server.ThreadingHTTPServer:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--chromium", help="path to a Chromium binary, if Playwright's own is not installed")
+    parser.add_argument("--times", type=float, nargs="+", default=TIMES, help="seconds after load to capture")
     args = parser.parse_args()
     OUT.mkdir(exist_ok=True)
     server = _serve()
@@ -62,7 +63,7 @@ def main() -> None:
             (OUT / f"{theme}.html").write_text(_page(theme), encoding="utf-8")
             page.goto(f"{base}/scripts/profile_svg/.frames/{theme}.html", wait_until="load")
             started = time.monotonic()
-            for t in TIMES:
+            for t in args.times:
                 time.sleep(max(0.0, t - (time.monotonic() - started)))
                 page.screenshot(path=str(OUT / f"{theme}-{t:04.1f}s.png"), full_page=True)
             page.close()
