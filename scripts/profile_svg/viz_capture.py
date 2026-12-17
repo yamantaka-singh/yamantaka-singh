@@ -84,7 +84,7 @@ def _figure(doc: Doc) -> None:
         f'<path d="M40 244H210" stroke="{muted}" stroke-width="1.5"/>',
         f'<rect x="182" y="226" width="12" height="18" fill="none" stroke="{muted}"/>',
         f'<path d="M58 122h-8v8M170 122h8v8M58 252h-8v-8M170 252h8v-8" fill="none" stroke="{muted}"/>',
-        doc.text(50, 116, "pose 33 · hands 21", "mono", 9, "muted"),
+        doc.text(50, 116, "pose + hand landmarks", "mono", 9, "muted"),
     )
 
 

@@ -112,8 +112,7 @@ SPEC = {
     "name": "upstream",
     "size": (W, H),
     "title": "Upstream pull requests",
-    "desc": "Scrapling (109k stars): #414 and #417 merged. MusicBrainz Picard (5.4k stars): #3693, #3695, #3698, "
-    "#3701 merged; #3699, #3703, #3704, #3705, #3706 open. Netflix Metaflow (10.4k stars): #3501, #3502 open. "
-    "ListenBrainz Mobile: #781 to #785 open.",
+    "desc": "Pull requests in projects I don't own, drawn as a git graph: Scrapling (an adaptive web-scraping "
+    "framework), MusicBrainz Picard (a music tagger), Netflix Metaflow (ML systems) and ListenBrainz Mobile.",
     "build": build,
 }

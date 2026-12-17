@@ -110,8 +110,8 @@ def _packets(doc: Doc) -> None:
     _label(doc, 248, NODE_TOP - 12, "plate ✓", [(1.2, 2.4)], "ok")
     _label(doc, 518, NODE_TOP - 12, "weighed ✓", [(2.6, 3.6)], "ok")
     _label(doc, BREAK_X + 12, MID_Y - 12, "× link down", [(3.8, 5.2)], "warn")
-    _label(doc, ox, oy + oh + 22, "↻ retry every 30 s", [(4.4, 5.0), (5.4, 6.0), (6.2, 6.6)], "warn", "mono")
-    _label(doc, 960, NODE_TOP - 12, "200 OK ✓ deduped on key", [(7.7, 8.9)], "ok")
+    _label(doc, ox, oy + oh + 22, "↻ retrying from the outbox", [(4.4, 5.0), (5.4, 6.0), (6.2, 6.6)], "warn", "mono")
+    _label(doc, 960, NODE_TOP - 12, "✓ stored once, replays dropped", [(7.7, 8.9)], "ok")
 
 
 ROAD_Y = 272
@@ -215,6 +215,6 @@ SPEC = {
     "title": "Gluvok edge-to-cloud pipeline",
     "desc": "Camera frames go to Argus (YOLO26n on OpenVINO, 4-tier plate OCR), then Hermes on a Raspberry Pi 5 "
     "weighs the truck. If the link to the Janus cloud drops, the weighment waits in a SQLite outbox with a "
-    "UUIDv7 idempotency key and retries every 30 seconds until Janus acknowledges and dedupes it.",
+    "UUIDv7 idempotency key and keeps retrying until Janus acknowledges it, storing it exactly once.",
     "build": build,
 }

@@ -100,24 +100,8 @@ def _bas(doc: Doc) -> None:
                                        "never video. Skipped, retried or out-of-order steps get flagged."))
 
 
-def _argus_counter(doc: Doc, cols: int) -> None:
-    """The match count climbs as the scan bar passes each column; the final value is visible by default."""
-    step = 0.12  # seconds per column, same as the cell flip stagger
-    window = 100 * step / 6
-    doc.style(
-        f"@keyframes cflash{{0%,{window - 0.01:.2f}%{{opacity:1}}{window:.2f}%,100%{{opacity:0}}}}"
-        ".CF{opacity:0;animation:cflash 6s infinite}"
-        f"@keyframes cfinal{{0%,{100 * (cols - 1) * step / 6:.2f}%{{opacity:0}}"
-        f"{100 * (cols - 1) * step / 6 + 0.01:.2f}%,100%{{opacity:1}}}}.CL{{animation:cfinal 6s infinite}}"
-    )
-    for k in range(cols - 1):
-        doc.add(doc.text(W - PAD, 182, f"{3 * (k + 1)}/57", "display", 40, "muted", "end", cls="CF",
-                         style=f"animation-delay:{k * step:.2f}s"))
-    doc.add(doc.text(W - PAD, 182, "57/57", "display", 40, "ok", "end", cls="CL"))
-
-
 def _in_flight(doc: Doc) -> None:
-    """Upload concurrency cap: eight slots fill, the ninth request waits for one to free up."""
+    """Uploads are capped: the slots fill and the next request waits for one to free up."""
     doc.style(
         "@keyframes slot{0%{fill-opacity:0}4%,78%{fill-opacity:1}84%,100%{fill-opacity:0}}"
         ".SLOT{fill-opacity:0;animation:slot 4s infinite}"
@@ -133,7 +117,7 @@ def _in_flight(doc: Doc) -> None:
     doc.add(
         f'<g class="WAIT"><rect x="{qx}" y="{y}" width="10" height="10" rx="2" fill="none" '
         f'stroke="{doc.c("warn")}" stroke-dasharray="2 2"/>'
-        + doc.text(qx + 16, 252, "9th waits · cap 8, 60 s timeout", "mono", 10, "warn") + "</g>"
+        + doc.text(qx + 16, 252, "the next one waits for a free slot", "mono", 10, "warn") + "</g>"
     )
 
 
@@ -161,9 +145,9 @@ def _argus(doc: Doc) -> None:
             f'stroke="{doc.c("line")}"/>'
         )
     doc.add(f'<rect class="AS" x="{PAD - 4}" y="136" width="3" height="76" rx="1.5" fill="{doc.c("accent")}"/>')
-    _argus_counter(doc, cols)
     doc.add(
-        doc.text(W - PAD, 200, "identical", "mono", 10, "muted", "end"),
+        doc.text(W - PAD, 182, "match", "display", 30, "ok", "end"),
+        doc.text(W - PAD, 200, "every stage", "mono", 10, "muted", "end"),
         doc.text(PAD, 232, "one cell = one golden image, recorded from the python service", "mono", 10, "muted"),
     )
     _in_flight(doc)
@@ -183,15 +167,16 @@ def _spec(name: str, title: str, desc: str, fn) -> dict:
 
 
 SPECS = [
-    _spec("card-unlearn", "UnlearnShield", "Exact SISA machine unlearning: erase a record, retrain one shard from a "
-          "rollback point, emit an Ed25519-signed certificate with a sparse-Merkle absence proof. 2M PaySim "
-          "transactions, average precision 0.8347, repeat erasure 0.2 s (was 42 s), 241 tests.", _unlearn),
-    _spec("card-gitglobe", "GitGlobe", "An LLM teacher scores a sample; a NumPy gradient-boosted student extends it "
-          "to 95,384 repositories with stars and forks hidden. Held-out R² 0.21–0.44, PageRank over 234,640 "
-          "nodes, 446 tests.", _gitglobe),
-    _spec("card-bas", "BAS", "Pose and hand landmarks turn a lab protocol into a signed, hash-chained step log under "
-          "3 KB; no video leaves the station. Under 0.1 ms per window, 105 tests. ISRO problem SIH26174.", _bas),
-    _spec("card-argus", "Argus Rust port", "Argus plate-reader pipeline ported to Rust and checked against 57 golden "
-          "images recorded from the Python service: 57/57 identical. Uploads capped at 8 in flight with a "
-          "60 s timeout for a 4 GB Raspberry Pi 5.", _argus),
+    _spec("card-unlearn", "UnlearnShield", "Exact machine unlearning for fraud models: erase a person's data by rolling "
+          "back and retraining a single shard, then issue an Ed25519-signed certificate with a sparse-Merkle "
+          "absence proof.", _unlearn),
+    _spec("card-gitglobe", "GitGlobe", "An LLM teacher grades repositories; a gradient-boosted student written in "
+          "NumPy spreads the grades across open source with stars and forks hidden, ranks them with PageRank "
+          "and lays them out as a rotating 3-D map.", _gitglobe),
+    _spec("card-bas", "BAS", "Pose and hand landmarks turn an astronaut's lab protocol into a signed, "
+          "hash-chained step log instead of video; skipped, retried or out-of-order steps are flagged, and no "
+          "frame leaves the station. Built for an ISRO problem statement at Smart India Hackathon.", _bas),
+    _spec("card-argus", "Argus Rust port", "The Argus plate-reader pipeline rewritten in Rust and checked image by "
+          "image, at every stage, against the Python service it replaces; uploads are capped so the Raspberry "
+          "Pi never runs out of memory.", _argus),
 ]
