@@ -11,7 +11,7 @@
   <a href="mailto:mrityunjaysinght2005@gmail.com"><kbd>Email</kbd></a>
   <a href="https://linkedin.com/in/yamantakasingh"><kbd>LinkedIn</kbd></a>
   <a href="RESUME.pdf"><kbd>Resume</kbd></a>
-  <a href="https://gitglobe-yd-mj.vercel.app"><kbd>GitGlobe live</kbd></a>
+  <a href="https://gitglobe.yamantakasingh.workers.dev"><kbd>GitGlobe live</kbd></a>
   <a href="https://hackerrank.com/profile/25bai70030"><kbd>HackerRank</kbd></a>
 </p>
 
@@ -33,7 +33,7 @@ Second-year CS (AI & ML) student at Chandigarh University. At [Gluvok](https://g
   <source media="(prefers-color-scheme: light)" srcset="assets/svg/card-unlearn-light.svg">
   <img alt="UnlearnShield: delete one person's data from a trained fraud model by rolling back and retraining a single shard, then signing an erasure certificate." src="assets/svg/card-unlearn-dark.svg" width="49%">
 </picture></a>
-<a href="https://gitglobe-yd-mj.vercel.app"><picture>
+<a href="https://gitglobe.yamantakasingh.workers.dev"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/svg/card-gitglobe-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/svg/card-gitglobe-light.svg">
   <img alt="GitGlobe: an LLM teacher grades repositories, a student model spreads the grades to all of open source with stars hidden, and the result is laid out as a 3-D map." src="assets/svg/card-gitglobe-dark.svg" width="49%">
@@ -43,7 +43,7 @@ Second-year CS (AI & ML) student at Chandigarh University. At [Gluvok](https://g
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/svg/card-bas-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/svg/card-bas-light.svg">
-  <img alt="BAS: watches an astronaut run a lab protocol and writes a signed step log instead of video, flagging skipped, retried or out-of-order steps." src="assets/svg/card-bas-dark.svg" width="49%">
+  <img alt="BAS: logs each step of a lab procedure from a camera into a signed record, as done, skipped, retried or out of order. The step model is not trained yet." src="assets/svg/card-bas-dark.svg" width="49%">
 </picture>
 <a href="https://github.com/gluvok/argus/pull/41"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/svg/card-argus-dark.svg">
@@ -52,20 +52,25 @@ Second-year CS (AI & ML) student at Chandigarh University. At [Gluvok](https://g
 </picture></a>
 </p>
 
+Also live: [Thikana](https://thikana.yamantakasingh.workers.dev), which finds a free lecture hall at Chandigarh University, now or later today ([code](https://github.com/yamantaka-singh/thikana)).
+
 ## Upstream
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/svg/upstream-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/svg/upstream-light.svg">
-  <img alt="Pull requests to Scrapling, MusicBrainz Picard, Netflix Metaflow and ListenBrainz Mobile, drawn as a git graph." src="assets/svg/upstream-dark.svg" width="100%">
+  <img alt="Merged and open pull requests to Scrapling, MusicBrainz Picard, ListenBrainz, Netflix Metaflow, Django and FOSSology, drawn as a git graph." src="assets/svg/upstream-dark.svg" width="100%">
 </picture>
 
 | Project | What I changed |
 | :-- | :-- |
 | [Scrapling](https://github.com/D4Vinci/Scrapling) | MCP server over HTTP now requires a token and binds to localhost by default ([#414](https://github.com/D4Vinci/Scrapling/pull/414)); `find`/`find_all` keep multi-class elements and escape CSS values ([#417](https://github.com/D4Vinci/Scrapling/pull/417)) |
-| [MusicBrainz Picard](https://github.com/metabrainz/picard) | Honours server rate-limit headers without burning retries ([#3693](https://github.com/metabrainz/picard/pull/3693)); multi-value artists and MBIDs seeded on submit ([#3695](https://github.com/metabrainz/picard/pull/3695), [#3701](https://github.com/metabrainz/picard/pull/3701)); ID3v2.3 files no longer show as modified on load ([#3698](https://github.com/metabrainz/picard/pull/3698)) |
-| [Netflix Metaflow](https://github.com/Netflix/metaflow) | In review: `@pypi` accepts `==` pins ([#3502](https://github.com/Netflix/metaflow/pull/3502)); config no longer overwritten after answering No ([#3501](https://github.com/Netflix/metaflow/pull/3501)) |
+| [MusicBrainz Picard](https://github.com/metabrainz/picard) | Honours server rate-limit headers without burning retries ([#3693](https://github.com/metabrainz/picard/pull/3693)); multi-value artists and MBIDs seeded on submit ([#3695](https://github.com/metabrainz/picard/pull/3695), [#3701](https://github.com/metabrainz/picard/pull/3701)); credited names kept when an artist is linked ([#3704](https://github.com/metabrainz/picard/pull/3704)); two instances starting at once no longer crash ([#3699](https://github.com/metabrainz/picard/pull/3699)); ID3v2.3 files no longer show as modified on load ([#3698](https://github.com/metabrainz/picard/pull/3698)). [All merged](https://github.com/metabrainz/picard/pulls?q=is%3Apr+author%3Ayamantaka-singh+is%3Amerged) |
+| [ListenBrainz Server](https://github.com/metabrainz/listenbrainz-server) | Last.fm import errors now say what went wrong when the API replies with nothing ([#4178](https://github.com/metabrainz/listenbrainz-server/pull/4178)). In review: delete every listen of a song ([#4191](https://github.com/metabrainz/listenbrainz-server/pull/4191)), zoom on the artist map ([#4188](https://github.com/metabrainz/listenbrainz-server/pull/4188)) |
 | [ListenBrainz Mobile](https://github.com/metabrainz/listenbrainz-mobile) | In review: profile links, a "user not found" page and three build and test fixes ([#781–#785](https://github.com/metabrainz/listenbrainz-mobile/pulls?q=is%3Apr+author%3Ayamantaka-singh)) |
+| [Netflix Metaflow](https://github.com/Netflix/metaflow) | In review: `@pypi` accepts `==` pins ([#3502](https://github.com/Netflix/metaflow/pull/3502)); config no longer overwritten after answering No ([#3501](https://github.com/Netflix/metaflow/pull/3501)) |
+| [Django](https://github.com/django/django) | In review: changing an indexed column to a non-deterministic collation no longer fails on PostgreSQL ([#22521](https://github.com/django/django/pull/22521)) |
+| [FOSSology](https://github.com/fossology/fossology) | In review: ignored folders are skipped for version-control, server and API uploads too ([#4186](https://github.com/fossology/fossology/pull/4186), [#4189](https://github.com/fossology/fossology/pull/4189)) |
 
 ## Method
 

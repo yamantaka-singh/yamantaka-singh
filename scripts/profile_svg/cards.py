@@ -96,8 +96,8 @@ def _gitglobe(doc: Doc) -> None:
 def _bas(doc: Doc) -> None:
     bas_viz(doc)
     _frame(doc, "03", "BAS", "procedure tracking for crewed space stations",
-           "ISRO SIH26174 · private", ("Watches an astronaut run a lab protocol and writes a signed step log,",
-                                       "never video. Skipped, retried or out-of-order steps get flagged."))
+           "ISRO SIH26174 · private", ("Logs each step of a lab procedure from a camera into a signed record:",
+                                       "done, skipped, retried, out of order. Step model not trained yet."))
 
 
 def _in_flight(doc: Doc) -> None:
@@ -173,9 +173,9 @@ SPECS = [
     _spec("card-gitglobe", "GitGlobe", "An LLM teacher grades repositories; a gradient-boosted student written in "
           "NumPy spreads the grades across open source with stars and forks hidden, ranks them with PageRank "
           "and lays them out as a rotating 3-D map.", _gitglobe),
-    _spec("card-bas", "BAS", "Pose and hand landmarks turn an astronaut's lab protocol into a signed, "
-          "hash-chained step log instead of video; skipped, retried or out-of-order steps are flagged, and no "
-          "frame leaves the station. Built for an ISRO problem statement at Smart India Hackathon.", _bas),
+    _spec("card-bas", "BAS", "Logs a lab procedure from a camera as a signed, hash-chained step record; "
+          "skipped, retried or out-of-order steps are flagged, and no frame leaves the station. The step model is "
+          "not trained yet. Built for an ISRO problem statement at Smart India Hackathon.", _bas),
     _spec("card-argus", "Argus Rust port", "The Argus plate-reader pipeline rewritten in Rust and checked image by "
           "image, at every stage, against the Python service it replaces; uploads are capped so the Raspberry "
           "Pi never runs out of memory.", _argus),

@@ -6,19 +6,24 @@ import random
 
 from core import Doc, draw_on, scramble_string
 
-W, H = 1200, 380
+W = 1200
 LANE_X0, LANE_X1 = 300, 1160
-NODE_X0, NODE_STEP = 350, 86
+NODE_X0, NODE_STEP, NODE_X_MAX = 350, 86, 1130
+LANE_Y0, LANE_STEP = 108, 72
 
 # (repo label, what the project is, [(pr number, merged?)]) — numbers from `gh search prs --author yamantaka-singh`.
 LANES = (
     ("Scrapling", "adaptive web-scraping framework", ((414, True), (417, True))),
     ("MusicBrainz Picard", "cross-platform music tagger",
-     ((3693, True), (3695, True), (3698, True), (3699, False), (3701, True),
-      (3703, False), (3704, False), (3705, False), (3706, False))),
-    ("Netflix Metaflow", "build and deploy ML systems", ((3501, False), (3502, False))),
+     ((3693, True), (3695, True), (3698, True), (3699, True), (3701, True), (3703, True),
+      (3704, True), (3705, True), (3714, False), (3723, False), (3729, True), (3731, False))),
+    ("ListenBrainz Server", "listening history, open data", ((4178, True), (4188, False), (4191, False))),
     ("ListenBrainz Mobile", "listening history on Android", tuple((n, False) for n in range(781, 786))),
+    ("Netflix Metaflow", "build and deploy ML systems", ((3501, False), (3502, False))),
+    ("Django", "the Python web framework", ((22521, False),)),
+    ("FOSSology", "open-source licence scanning", ((4186, False), (4189, False))),
 )
+H = LANE_Y0 + (len(LANES) - 1) * LANE_STEP + 56
 
 
 PULSE = 6.0  # seconds between downstream pulses from one merged PR
@@ -62,7 +67,8 @@ def _release(doc: Doc, label: str, y: float, delay: float) -> str:
 
 
 def _lane(doc: Doc, row: int, label: str, stats: str, prs) -> None:
-    y = 108 + row * 72
+    y = LANE_Y0 + row * LANE_STEP
+    step = min(NODE_STEP, (NODE_X_MAX - NODE_X0) / max(1, len(prs) - 1))  # long lanes pack tighter
     base = 0.2 + row * 0.15
     lane = draw_on(doc, f"ln{row}", LANE_X1 - LANE_X0, 1.1, base)
     doc.add(
@@ -72,7 +78,7 @@ def _lane(doc: Doc, row: int, label: str, stats: str, prs) -> None:
         _release(doc, label, y, base + 1.3),
     )
     for j, (num, merged) in enumerate(prs):
-        x = NODE_X0 + j * NODE_STEP
+        x = round(NODE_X0 + j * step)
         delay = base + 0.9 + j * 0.11
         branch = draw_on(doc, f"br{row}_{j}", 60, 0.5, delay)
         color = doc.c("accent") if merged else doc.c("text")
@@ -113,6 +119,7 @@ SPEC = {
     "size": (W, H),
     "title": "Upstream pull requests",
     "desc": "Pull requests in projects I don't own, drawn as a git graph: Scrapling (an adaptive web-scraping "
-    "framework), MusicBrainz Picard (a music tagger), Netflix Metaflow (ML systems) and ListenBrainz Mobile.",
+    "framework), MusicBrainz Picard (a music tagger), ListenBrainz server and mobile, Netflix Metaflow (ML systems), "
+    "Django and FOSSology (licence scanning).",
     "build": build,
 }
