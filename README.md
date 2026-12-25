@@ -15,7 +15,11 @@
   <a href="https://hackerrank.com/profile/25bai70030"><kbd>HackerRank</kbd></a>
 </p>
 
-Second-year CS (AI & ML) student at Chandigarh University. At [Gluvok](https://github.com/gluvok) I work alongside the founding engineer on a number-plate reader on a Raspberry Pi 5, the controller that weighs trucks beside it, and the cloud app they report to. Most of my code is written through Claude Code agents; the specs, tests and reviews that decide what ships are mine.
+Second-year CS (AI & ML) student at Chandigarh University. I find what breaks in real machine-learning systems and fix it.
+
+- At [Gluvok](https://github.com/gluvok) I collaborate with the founding engineer on a number-plate reader on a Raspberry Pi 5, the controller that weighs trucks beside it, and the cloud app they report to.
+- I'm a collaborator on [MusicBrainz Picard](https://github.com/metabrainz/picard), run by MetaBrainz, a [Google Summer of Code](https://wiki.musicbrainz.org/gsoc) organisation.
+- Claude Code agents write most of my code; I own the specs, tests and reviews that decide what ships.
 
 ## Systems
 
@@ -54,6 +58,8 @@ Second-year CS (AI & ML) student at Chandigarh University. At [Gluvok](https://g
 
 Also live: [Thikana](https://thikana.yamantakasingh.workers.dev), which finds a free lecture hall at Chandigarh University, now or later today ([code](https://github.com/yamantaka-singh/thikana)).
 
+In progress: **Daraar**, pothole detection for a Raspberry Pi 5 vehicle box. My fine-tuned RF-DETR finds more potholes on cameras it has never seen, but it also raises more false alarms than the limit I set, so the old model stays for now.
+
 ## Upstream
 
 <picture>
@@ -65,12 +71,12 @@ Also live: [Thikana](https://thikana.yamantakasingh.workers.dev), which finds a 
 | Project | What I changed |
 | :-- | :-- |
 | [Scrapling](https://github.com/D4Vinci/Scrapling) | MCP server over HTTP now requires a token and binds to localhost by default ([#414](https://github.com/D4Vinci/Scrapling/pull/414)); `find`/`find_all` keep multi-class elements and escape CSS values ([#417](https://github.com/D4Vinci/Scrapling/pull/417)) |
-| [MusicBrainz Picard](https://github.com/metabrainz/picard) | Honours server rate-limit headers without burning retries ([#3693](https://github.com/metabrainz/picard/pull/3693)); multi-value artists and MBIDs seeded on submit ([#3695](https://github.com/metabrainz/picard/pull/3695), [#3701](https://github.com/metabrainz/picard/pull/3701)); credited names kept when an artist is linked ([#3704](https://github.com/metabrainz/picard/pull/3704)); two instances starting at once no longer crash ([#3699](https://github.com/metabrainz/picard/pull/3699)); ID3v2.3 files no longer show as modified on load ([#3698](https://github.com/metabrainz/picard/pull/3698)). [All merged](https://github.com/metabrainz/picard/pulls?q=is%3Apr+author%3Ayamantaka-singh+is%3Amerged) |
+| [MusicBrainz Picard](https://github.com/metabrainz/picard) | Honours server rate-limit headers without burning retries ([#3693](https://github.com/metabrainz/picard/pull/3693)); multi-value artists and MBIDs seeded on submit ([#3695](https://github.com/metabrainz/picard/pull/3695), [#3701](https://github.com/metabrainz/picard/pull/3701)); credited names kept when an artist is linked ([#3704](https://github.com/metabrainz/picard/pull/3704)); two instances starting at once no longer crash or drop files ([#3699](https://github.com/metabrainz/picard/pull/3699), [#3714](https://github.com/metabrainz/picard/pull/3714)); ratings survive clearing tags ([#3731](https://github.com/metabrainz/picard/pull/3731)); ID3v2.3 files no longer show as modified on load ([#3698](https://github.com/metabrainz/picard/pull/3698)). [All merged](https://github.com/metabrainz/picard/pulls?q=is%3Apr+author%3Ayamantaka-singh+is%3Amerged) |
 | [ListenBrainz Server](https://github.com/metabrainz/listenbrainz-server) | Last.fm import errors now say what went wrong when the API replies with nothing ([#4178](https://github.com/metabrainz/listenbrainz-server/pull/4178)). In review: delete every listen of a song ([#4191](https://github.com/metabrainz/listenbrainz-server/pull/4191)), zoom on the artist map ([#4188](https://github.com/metabrainz/listenbrainz-server/pull/4188)) |
 | [ListenBrainz Mobile](https://github.com/metabrainz/listenbrainz-mobile) | In review: profile links, a "user not found" page and three build and test fixes ([#781–#785](https://github.com/metabrainz/listenbrainz-mobile/pulls?q=is%3Apr+author%3Ayamantaka-singh)) |
 | [Netflix Metaflow](https://github.com/Netflix/metaflow) | In review: `@pypi` accepts `==` pins ([#3502](https://github.com/Netflix/metaflow/pull/3502)); config no longer overwritten after answering No ([#3501](https://github.com/Netflix/metaflow/pull/3501)) |
 | [Django](https://github.com/django/django) | In review: changing an indexed column to a non-deterministic collation no longer fails on PostgreSQL ([#22521](https://github.com/django/django/pull/22521)) |
-| [FOSSology](https://github.com/fossology/fossology) | In review: ignored folders are skipped for version-control, server and API uploads too ([#4186](https://github.com/fossology/fossology/pull/4186), [#4189](https://github.com/fossology/fossology/pull/4189)) |
+| [FOSSology](https://github.com/fossology/fossology) | In review: ignored folders are skipped for version-control, server and API uploads too ([#4186](https://github.com/fossology/fossology/pull/4186), [#4189](https://github.com/fossology/fossology/pull/4189)); searching user findings no longer fails ([#4206](https://github.com/fossology/fossology/pull/4206)) |
 
 ## Method
 
@@ -91,10 +97,11 @@ Also live: [Thikana](https://thikana.yamantakasingh.workers.dev), which finds a 
 | Area | Tools |
 | :-- | :-- |
 | Languages | Python, TypeScript, JavaScript, C++, C, SQL, Bash, GLSL |
-| AI and ML | PyTorch, XGBoost, scikit-learn, NumPy, computer vision, OCR, MediaPipe, distillation |
+| AI and ML | PyTorch, XGBoost, scikit-learn, NumPy, computer vision, OCR, MediaPipe, distillation, embeddings, Qdrant |
 | Inference | OpenVINO, ONNX Runtime, YOLO, Raspberry Pi 5, Docker |
-| Agents | Claude Code, MCP, multi-agent workflows, skills and hooks, structured outputs |
+| Agents | Claude Code, MCP, multi-agent orchestration, skills and hooks, LLM APIs, structured outputs, n8n |
 | Backend and ops | FastAPI, PostgreSQL, SQLite, GitHub Actions, pytest, Cloudflare Workers, Supabase, Google Cloud |
+| Frontend | React, Next.js, Vite, Tailwind CSS, shadcn/ui, Three.js, WebGL, Playwright |
 | Security | Ed25519, Merkle proofs, RLS and RBAC, rate limiting, idempotent APIs |
 
 ## Activity

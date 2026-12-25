@@ -16,12 +16,13 @@ LANES = (
     ("Scrapling", "adaptive web-scraping framework", ((414, True), (417, True))),
     ("MusicBrainz Picard", "cross-platform music tagger",
      ((3693, True), (3695, True), (3698, True), (3699, True), (3701, True), (3703, True),
-      (3704, True), (3705, True), (3714, False), (3723, False), (3729, True), (3731, False))),
+      (3704, True), (3705, True), (3714, True), (3723, False), (3729, True), (3731, True),
+      (3737, False))),
     ("ListenBrainz Server", "listening history, open data", ((4178, True), (4188, False), (4191, False))),
     ("ListenBrainz Mobile", "listening history on Android", tuple((n, False) for n in range(781, 786))),
     ("Netflix Metaflow", "build and deploy ML systems", ((3501, False), (3502, False))),
     ("Django", "the Python web framework", ((22521, False),)),
-    ("FOSSology", "open-source licence scanning", ((4186, False), (4189, False))),
+    ("FOSSology", "open-source licence scanning", ((4186, False), (4189, False), (4206, False))),
 )
 H = LANE_Y0 + (len(LANES) - 1) * LANE_STEP + 56
 
